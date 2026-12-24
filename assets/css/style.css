@@ -1752,3 +1752,56 @@ body { font-size: 16px; line-height: 1.8; }
   .night-feature, .proto-night { padding: 20px 18px; border-radius: 16px; }
   .skyline-note { font-size: 11.5px; padding: 6px 8px 0; }
 }
+
+/* ---------- 三山全景生成图 ---------- */
+.sky-banner {
+  position: relative;
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 26px 56px -36px rgba(23, 20, 16, 0.5);
+  background: var(--paper-deep);
+}
+.sky-banner picture { display: block; }
+.sky-banner img { display: block; width: 100%; height: auto; }
+.sky-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(252, 250, 245, 0.86);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(23, 20, 16, 0.16);
+  font-family: var(--serif);
+  font-size: 12.5px;
+  letter-spacing: .04em;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(23, 20, 16, 0.18);
+  transition: background .18s, border-color .18s, color .18s, transform .18s;
+}
+.sky-pin:hover, .sky-pin:focus-visible {
+  background: #fff;
+  border-color: var(--red);
+  color: var(--red);
+  transform: translate(-50%, -50%) translateY(-2px);
+}
+.sky-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); flex: none; box-shadow: 0 0 0 3px rgba(168, 50, 42, 0.16); }
+.p-xiangshan { left: 11.5%; top: 22%; }
+.p-yuquanshan { left: 38.6%; top: 30%; }
+.p-wanshoushan { left: 66%; top: 48%; }
+@media (max-width: 640px) {
+  .sky-banner { border-radius: 12px; }
+  .sky-pin { font-size: 11px; padding: 4px 9px; gap: 4px; box-shadow: 0 4px 10px rgba(23, 20, 16, 0.16); }
+  .sky-pin .pin-sub { display: none; }
+  .sky-dot { width: 6px; height: 6px; box-shadow: 0 0 0 2px rgba(168, 50, 42, 0.14); }
+  .p-xiangshan { left: 13%; top: 15%; }
+  .p-yuquanshan { left: 38.6%; top: 22%; }
+  .p-wanshoushan { left: 64%; top: 39%; }
+}

@@ -23,8 +23,8 @@
 <meta name="twitter:image" content="https://sanshan-wuyuan.pages.dev/assets/og/og-cover.jpg">
 <link rel="canonical" href="https://sanshan-wuyuan.pages.dev/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/style.css">
-<script src="assets/js/app.js"></script>
+<link rel="stylesheet" href="assets/css/style.css?v=20261224b">
+<script src="assets/js/app.js?v=20261224b"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"三山五园 · 数字复原总站","url":"https://sanshan-wuyuan.pages.dev/","inLanguage":"zh-CN","description":"北京西北郊清代皇家园林群「三山五园」的数字复原总站：三山为骨，五园为眼；圆明园已上线，其余四园各出 1 张复原示意 Demo，逐景复原筹备中。","license":"https://creativecommons.org/licenses/by-sa/4.0/"}</script>
 </head>
 <body id="top">
@@ -89,43 +89,16 @@
       </dl>
     </div>
     <div class="wrap skyline-wrap">
-      <svg class="skyline" viewBox="0 0 1200 280" role="img" aria-label="三山天际线示意：自西向东为西山、香山、玉泉山（玉峰塔）、万寿山（佛香阁）与昆明湖；点山名可查看对应三山卡片" xmlns="http://www.w3.org/2000/svg">
-        <path class="sk-fill" d="M0,198 C80,168 140,146 210,156 C300,118 380,134 460,148 C560,116 660,138 760,128 C880,96 980,124 1080,134 C1120,126 1160,130 1200,124 L1200,198 Z"/>
-        <path class="sk-ridge-soft" d="M0,198 C80,168 140,146 210,156 C300,118 380,134 460,148 C560,116 660,138 760,128 C880,96 980,124 1080,134 C1120,126 1160,130 1200,124"/>
-        <path class="sk-ridge" d="M14,198 C70,186 130,132 196,112 C232,102 262,136 300,154 C330,166 356,172 380,176"/>
-        <path class="sk-ridge" d="M352,198 C392,190 418,166 450,152 C482,140 516,158 548,174 C574,184 600,188 626,190"/>
-        <path class="sk-ridge" d="M600,198 C648,190 700,152 760,144 C806,138 842,160 878,176 C904,186 930,190 958,192"/>
-        <path class="sk-ridge-soft" d="M958,198 C1040,194 1120,196 1200,192"/>
-        <path class="sk-water" d="M404,212 q12,-6 24,0 t24,0 t24,0 t24,0"/>
-        <path class="sk-water" d="M404,222 q12,-6 24,0 t24,0 t24,0 t24,0" opacity=".6"/>
-        <path class="sk-water" d="M812,212 q14,-7 28,0 t28,0 t28,0 t28,0 t28,0 t28,0"/>
-        <path class="sk-water" d="M812,224 q14,-7 28,0 t28,0 t28,0 t28,0 t28,0 t28,0" opacity=".6"/>
-        <path class="sk-water" d="M1010,238 q12,-6 24,0 t24,0 t24,0 t24,0" opacity=".5"/>
-        <circle class="sk-sun" cx="1078" cy="74" r="34"/>
-        <g class="sk-tower" aria-hidden="true">
-          <path d="M450,152 V106"/>
-          <path d="M440,150 h20 M441,140 h18 M443,130 h14 M444,121 h12 M445,113 h10 M446,106 h8"/>
-          <path d="M448,106 l2,-8 l2,8"/>
-          <path d="M744,144 h32 M748,132 h24 l4,-8 h-32 z M752,124 h16 v-8 h-16 z M748,116 h24 l-4,-8 h-16 z M754,108 h12 v-6 h-12 z M750,102 h20 l-5,-8 h-10 z M760,94 v-8"/>
-        </g>
-        <text class="sk-sub" x="34" y="180">西山</text>
-        <a href="#mount-xiangshan" aria-label="香山 · 静宜园 · 查看三山卡片">
-          <circle class="sk-dot" cx="196" cy="112" r="4.5"/>
-          <text class="sk-label" x="196" y="238" text-anchor="middle">香山</text>
-          <text class="sk-sub" x="196" y="258" text-anchor="middle">静宜园 · 香炉峰 · Demo 已出</text>
-        </a>
-        <a href="#mount-yuquanshan" aria-label="玉泉山 · 静明园 · 查看三山卡片">
-          <circle class="sk-dot" cx="450" cy="152" r="4.5"/>
-          <text class="sk-label" x="450" y="238" text-anchor="middle">玉泉山</text>
-          <text class="sk-sub" x="450" y="258" text-anchor="middle">静明园 · 玉峰塔 · Demo 已出</text>
-        </a>
-        <a href="#mount-wanshoushan" aria-label="万寿山 · 清漪园 · 查看三山卡片">
-          <circle class="sk-dot" cx="760" cy="144" r="4.5"/>
-          <text class="sk-label" x="760" y="238" text-anchor="middle">万寿山</text>
-          <text class="sk-sub" x="760" y="258" text-anchor="middle">清漪园 · 佛香阁 · Demo 已出</text>
-        </a>
-      </svg>
-      <p class="skyline-note">三山天际线示意（自西向东）：西山 — 香山 — 玉泉山 — 万寿山 — 昆明湖 · 非精确测绘 · 点山名查看</p>
+            <figure class="sky-banner" data-reveal>
+        <picture>
+          <source media="(max-width: 640px)" srcset="assets/img/sanshan/sanshan-800.webp?v=20261224b" type="image/webp">
+          <img src="assets/img/sanshan/sanshan-1600.webp?v=20261224b" width="1600" height="731" alt="三山全景 AI 考据复原示意：左侧秋日香山红叶，中部玉泉山与玉峰塔，右侧万寿山佛香阁与昆明湖、十七孔桥" fetchpriority="high" decoding="async">
+        </picture>
+        <a class="sky-pin p-xiangshan" href="#mount-xiangshan" aria-label="香山 · 静宜园"><span class="sky-dot" aria-hidden="true"></span>香山<span class="pin-sub"> · 静宜园</span></a>
+        <a class="sky-pin p-yuquanshan" href="#mount-yuquanshan" aria-label="玉泉山 · 静明园"><span class="sky-dot" aria-hidden="true"></span>玉泉山<span class="pin-sub"> · 静明园</span></a>
+        <a class="sky-pin p-wanshoushan" href="#mount-wanshoushan" aria-label="万寿山 · 清漪园"><span class="sky-dot" aria-hidden="true"></span>万寿山<span class="pin-sub"> · 清漪园</span></a>
+      </figure>
+      <p class="skyline-note">三山全景（自西向东）：香山 — 玉泉山（玉峰塔）— 万寿山（佛香阁）· AI 考据复原示意，非精确测绘 · CC BY-SA 4.0 · 点山名查看</p>
     </div>
   </section>
 
@@ -225,10 +198,10 @@
         </div>
         <div>
           <div class="gallery">
-            <figure><div class="frame"><img src="assets/img/zhengdaguangming.jpg" width="1000" height="525" loading="lazy" decoding="async" alt="正大光明殿与出入贤良门一带 AI 考据复原示意"></div><figcaption>正大光明 <span>圆明园 · 正殿</span></figcaption></figure>
-            <figure><div class="frame"><img src="assets/img/haiyantang.jpg" width="1000" height="525" loading="lazy" decoding="async" alt="海晏堂 AI 考据复原示意"></div><figcaption>海晏堂 <span>长春园 · 西洋楼</span></figcaption></figure>
-            <figure><div class="frame"><img src="assets/img/dashuifa.jpg" width="1000" height="525" loading="lazy" decoding="async" alt="大水法 AI 考据复原示意"></div><figcaption>大水法 <span>长春园 · 西洋楼</span></figcaption></figure>
-            <figure><div class="frame"><img src="assets/img/wanfang.jpg" width="1000" height="525" loading="lazy" decoding="async" alt="万方安和 AI 考据复原示意"></div><figcaption>万方安和 <span>圆明园 · 四十景之一</span></figcaption></figure>
+            <figure><div class="frame"><img src="assets/img/zhengdaguangming.webp?v=20261224b" width="1000" height="525" loading="lazy" decoding="async" alt="正大光明殿与出入贤良门一带 AI 考据复原示意"></div><figcaption>正大光明 <span>圆明园 · 正殿</span></figcaption></figure>
+            <figure><div class="frame"><img src="assets/img/haiyantang.webp?v=20261224b" width="1000" height="525" loading="lazy" decoding="async" alt="海晏堂 AI 考据复原示意"></div><figcaption>海晏堂 <span>长春园 · 西洋楼</span></figcaption></figure>
+            <figure><div class="frame"><img src="assets/img/dashuifa.webp?v=20261224b" width="1000" height="525" loading="lazy" decoding="async" alt="大水法 AI 考据复原示意"></div><figcaption>大水法 <span>长春园 · 西洋楼</span></figcaption></figure>
+            <figure><div class="frame"><img src="assets/img/wanfang.webp?v=20261224b" width="1000" height="525" loading="lazy" decoding="async" alt="万方安和 AI 考据复原示意"></div><figcaption>万方安和 <span>圆明园 · 四十景之一</span></figcaption></figure>
           </div>
           <p class="credit">AI 考据复原示意，非考古测绘 · 圆明园数字复原计划 · CC BY-SA 4.0</p>
         </div>
@@ -236,7 +209,7 @@
 
       <div class="idx-grid">
         <article class="idx-card" data-reveal>
-          <a href="gardens/qingyiyuan.html"><div class="frame"><img src="assets/img/demo/qingyiyuan.webp" width="800" height="521" loading="lazy" decoding="async" alt="清漪园万寿山前山 AI 考据复原示意"></div></a>
+          <a href="gardens/qingyiyuan.html"><div class="frame"><img src="assets/img/demo/qingyiyuan.webp?v=20261224b" srcset="assets/img/demo/qingyiyuan-800.webp?v=20261224b 800w, assets/img/demo/qingyiyuan.webp?v=20261224b 1200w" sizes="(max-width: 640px) 92vw, (max-width: 1000px) 46vw, 300px" width="1200" height="781" loading="lazy" decoding="async" alt="清漪园万寿山前山 AI 考据复原示意"></div></a>
           <div class="idx-body">
             <p class="idx-meta"><span class="idx-no">02</span><span class="idx-mount">万寿山 · 前山</span></p>
             <h3><a href="gardens/qingyiyuan.html">清漪园</a></h3>
@@ -246,7 +219,7 @@
           </div>
         </article>
         <article class="idx-card" data-reveal>
-          <a href="gardens/jingyiyuan.html"><div class="frame"><img src="assets/img/demo/jingyiyuan.webp" width="800" height="521" loading="lazy" decoding="async" alt="静宜园勤政殿 AI 考据复原示意"></div></a>
+          <a href="gardens/jingyiyuan.html"><div class="frame"><img src="assets/img/demo/jingyiyuan.webp?v=20261224b" srcset="assets/img/demo/jingyiyuan-800.webp?v=20261224b 800w, assets/img/demo/jingyiyuan.webp?v=20261224b 1200w" sizes="(max-width: 640px) 92vw, (max-width: 1000px) 46vw, 300px" width="1200" height="781" loading="lazy" decoding="async" alt="静宜园勤政殿 AI 考据复原示意"></div></a>
           <div class="idx-body">
             <p class="idx-meta"><span class="idx-no">03</span><span class="idx-mount">香山 · 东坡</span></p>
             <h3><a href="gardens/jingyiyuan.html">静宜园</a></h3>
@@ -256,7 +229,7 @@
           </div>
         </article>
         <article class="idx-card" data-reveal>
-          <a href="gardens/jingmingyuan.html"><div class="frame"><img src="assets/img/demo/jingmingyuan.webp" width="800" height="521" loading="lazy" decoding="async" alt="静明园玉峰塔影 AI 考据复原示意"></div></a>
+          <a href="gardens/jingmingyuan.html"><div class="frame"><img src="assets/img/demo/jingmingyuan.webp?v=20261224b" srcset="assets/img/demo/jingmingyuan-800.webp?v=20261224b 800w, assets/img/demo/jingmingyuan.webp?v=20261224b 1200w" sizes="(max-width: 640px) 92vw, (max-width: 1000px) 46vw, 300px" width="1200" height="781" loading="lazy" decoding="async" alt="静明园玉峰塔影 AI 考据复原示意"></div></a>
           <div class="idx-body">
             <p class="idx-meta"><span class="idx-no">04</span><span class="idx-mount">玉泉山 · 塔影</span></p>
             <h3><a href="gardens/jingmingyuan.html">静明园</a></h3>
@@ -266,7 +239,7 @@
           </div>
         </article>
         <article class="idx-card" data-reveal>
-          <a href="gardens/changchunyuan.html"><div class="frame"><img src="assets/img/demo/changchunyuan.webp" width="800" height="521" loading="lazy" decoding="async" alt="畅春园九经三事殿 AI 考据复原示意"></div></a>
+          <a href="gardens/changchunyuan.html"><div class="frame"><img src="assets/img/demo/changchunyuan.webp?v=20261224b" srcset="assets/img/demo/changchunyuan-800.webp?v=20261224b 800w, assets/img/demo/changchunyuan.webp?v=20261224b 1200w" sizes="(max-width: 640px) 92vw, (max-width: 1000px) 46vw, 300px" width="1200" height="781" loading="lazy" decoding="async" alt="畅春园九经三事殿 AI 考据复原示意"></div></a>
           <div class="idx-body">
             <p class="idx-meta"><span class="idx-no">05</span><span class="idx-mount">海淀 · 平地</span></p>
             <h3><a href="gardens/changchunyuan.html">畅春园</a></h3>
