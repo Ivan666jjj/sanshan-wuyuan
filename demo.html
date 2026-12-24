@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>四园复原 Demo｜三山五园 · 数字复原总站</title>
+<meta name="description" content="三山五园四园复原 Demo：清漪园、静宜园、静明园、畅春园各 1 张 AI 考据复原示意，并附一个可交互的「滑动 + 旋转、逐层生长」复原原型。个人非官方开源项目，非考古测绘。">
+<meta name="theme-color" content="#f4efe4">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="三山五园 · 数字复原总站">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="四园复原 Demo｜三山五园 · 数字复原总站">
+<meta property="og:description" content="清漪园、静宜园、静明园、畅春园各 1 张 AI 考据复原示意，并附可交互的生长式复原原型。非考古测绘。">
+<meta property="og:url" content="https://sanshan-wuyuan.pages.dev/demo">
+<meta property="og:image" content="https://sanshan-wuyuan.pages.dev/assets/og/og-demo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="三山五园四园复原 Demo：清漪园万寿山前山 AI 考据复原示意">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="四园复原 Demo｜三山五园 · 数字复原总站">
+<meta name="twitter:description" content="清漪园、静宜园、静明园、畅春园各 1 张 AI 考据复原示意，并附可交互的生长式复原原型。非考古测绘。">
+<meta name="twitter:image" content="https://sanshan-wuyuan.pages.dev/assets/og/og-demo.jpg">
+<meta name="twitter:image:alt" content="三山五园四园复原 Demo：清漪园万寿山前山 AI 考据复原示意">
+<link rel="canonical" href="https://sanshan-wuyuan.pages.dev/demo">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/app.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"四园复原 Demo｜三山五园 · 数字复原总站","url":"https://sanshan-wuyuan.pages.dev/demo","inLanguage":"zh-CN","description":"清漪园、静宜园、静明园、畅春园各 1 张 AI 考据复原示意，并附生长式复原交互原型。"}</script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">跳至正文</a>
+<header class="site-header" data-header>
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="三山五园数字复原总站 · 返回首页">
+      <span class="brand-seal" aria-hidden="true">山</span>
+      <span class="brand-text"><b>三山五园</b><span>数字复原总站 · SANSHAN WUYUAN</span></span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="index.html#map">示意地图</a>
+      <a href="index.html#gardens">五园</a>
+      <a href="demo.html" aria-current="page">四园 Demo</a>
+      <a href="index.html#roadmap">路线图</a>
+      <a href="index.html#method">方法与标准</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-cta" href="https://ymy-restoration.pages.dev/" target="_blank" rel="noopener">圆明园站 <span class="arr" aria-hidden="true">↗</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-nav-toggle>
+        <span class="nav-toggle-label">菜单</span>
+        <span class="nav-toggle-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
+    <nav aria-label="移动端导航">
+        <a href="index.html">首页</a>
+        <a href="index.html#map">示意地图</a>
+        <a href="index.html#gardens">五园</a>
+        <a href="demo.html" aria-current="page">四园复原 Demo</a>
+        <a href="gardens/yuanmingyuan.html">圆明园 <em class="live">已上线</em></a>
+        <a href="gardens/qingyiyuan.html">清漪园 <em class="live">Demo</em></a>
+        <a href="gardens/jingyiyuan.html">静宜园 <em class="live">Demo</em></a>
+        <a href="gardens/jingmingyuan.html">静明园 <em class="live">Demo</em></a>
+        <a href="gardens/changchunyuan.html">畅春园 <em class="live">Demo</em></a>
+        <a class="mob-cta" href="https://ymy-restoration.pages.dev/" target="_blank" rel="noopener">进入圆明园数字复原站 <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <article class="garden-page">
+    <header class="garden-hero">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="index.html">首页</a><span aria-hidden="true">/</span><span aria-current="page">四园复原 Demo</span>
+        </nav>
+        <div class="garden-hero-grid">
+          <div>
+            <p class="kicker">复原 Demo · 2026-12-24</p>
+            <h1 class="garden-title demo-title">四园复原 Demo</h1>
+            <p class="garden-en">Four Gardens · Restoration Demo<span>清漪园 · 静宜园 · 静明园 · 畅春园</span></p>
+          </div>
+          <div class="garden-hero-side">
+            <p class="lead">除已上线的圆明园外，其余四园先各出一张 AI 考据复原示意，并配一个可交互的「滑动 + 旋转、逐层生长」复原原型。这是 Demo，不是逐景复原成果：每张图只示意一处代表性景观或形制，正式复原图与三维模型仍在筹备。</p>
+            <div class="garden-status"><span class="tag tag-live">Demo 已出</span><span class="note">4 园 · 4 图 · 1 个交互原型 · 非考古测绘</span></div>
+          </div>
+        </div>
+        <dl class="fact-ledger">
+        <div><dt>Demo 图</dt><dd>4 张 AI 考据复原示意（每园 1 张）</dd></div>
+        <div><dt>交互原型</dt><dd>生长式三维组装（滑动 + 旋转）与 2D 卷帘</dd></div>
+        <div><dt>边界</dt><dd>AI 考据复原示意，非考古测绘；细部与植被多为推断，依据与边界逐张注明</dd></div>
+        <div><dt>许可</dt><dd>图像 CC BY-SA 4.0 · 代码 MIT</dd></div>
+        </dl>
+        <nav class="demo-toc" aria-label="本页目录">
+          <a href="#demo-qingyiyuan">01 清漪园</a>
+          <a href="#demo-jingyiyuan">02 静宜园</a>
+          <a href="#demo-jingmingyuan">03 静明园</a>
+          <a href="#demo-changchunyuan">04 畅春园</a>
+          <a href="#interactive">交互原型</a>
+          <a href="#next">下一步</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="wrap garden-body">
+
+      <section class="prose-section" id="demo-qingyiyuan" aria-labelledby="demo-q-title">
+        <div class="prose-grid">
+          <div class="prose-aside">
+            <p class="kicker">Demo 01 · 清漪园</p>
+            <h2 id="demo-q-title">万寿山前山：<br>清漪园盛期示意</h2>
+            <p class="small">万寿山 · 今颐和园</p>
+            <div class="garden-status"><span class="tag tag-live">Demo 已出</span><span class="note">逐景复原筹备中</span></div>
+            <p class="demo-actions">
+              <a class="link-arrow" href="gardens/qingyiyuan.html">查看清漪园页面</a>
+              <a class="link-quiet" href="https://ymy-restoration.pages.dev/" target="_blank" rel="noopener">对比圆明园站 ↗</a>
+            </p>
+          </div>
+          <div class="prose-main">
+            <figure class="demo-figure">
+              <div class="frame"><img src="assets/img/demo/qingyiyuan.webp" width="1600" height="1041" loading="lazy" decoding="async" alt="清漪园（颐和园前身）乾隆盛期 AI 考据复原示意：万寿山前山佛香阁与排云殿建筑群层层叠起，昆明湖、西堤、十七孔桥与远山"></div>
+              <figcaption><b>清漪园 · 万寿山前山（乾隆盛期）</b><span>AI 考据复原示意 · 非考古测绘 · CC BY-SA 4.0</span></figcaption>
+            </figure>
+            <p>依据乾隆朝清漪园记载与今日颐和园山水格局：万寿山前山以佛香阁—排云殿—大报恩延寿寺一线为中轴，层层升至山顶；昆明湖居前，西堤纵贯湖西，十七孔桥连接南湖岛，远处西山为屏。这些骨架关系在现存颐和园中仍可对照。</p>
+            <p class="small">边界：画面表现乾隆盛期清漪园意象，不是光绪重建后的颐和园现状；建筑细部、彩画、植被与人物均为 AI 推断，不作为考古或修复依据。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="prose-section" id="demo-jingyiyuan" aria-labelledby="demo-jy-title">
+        <div class="prose-grid">
+          <div class="prose-aside">
+            <p class="kicker">Demo 02 · 静宜园</p>
+            <h2 id="demo-jy-title">勤政殿：<br>香山脚下的正殿与秋色</h2>
+            <p class="small">香山 · 今香山公园</p>
+            <div class="garden-status"><span class="tag tag-live">Demo 已出</span><span class="note">逐景复原筹备中</span></div>
+            <p class="demo-actions">
+              <a class="link-arrow" href="gardens/jingyiyuan.html">查看静宜园页面</a>
+            </p>
+          </div>
+          <div class="prose-main">
+            <figure class="demo-figure">
+              <div class="frame"><img src="assets/img/demo/jingyiyuan.webp" width="1600" height="1041" loading="lazy" decoding="async" alt="静宜园勤政殿 AI 考据复原示意：单檐歇山灰绿瓦殿宇与石砌台基，背倚香山漫山红叶"></div>
+              <figcaption><b>静宜园 · 勤政殿（乾隆盛期）</b><span>AI 考据复原示意 · 非考古测绘 · CC BY-SA 4.0</span></figcaption>
+            </figure>
+            <p>勤政殿列静宜园二十八景之首，位于香山东坡，是乾隆驻跸香山时的听政正殿。今香山公园内的勤政殿于 2002—2003 年在原址按乾隆形制复建。画面以文献所记正殿院落与香山山地环境为依据，取秋日红叶时节。</p>
+            <p class="small">边界：配殿、香炉、铺装与树木配置为推断；画面仅示意静宜园山地园林的形制与氛围，不对应某一测绘图。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="prose-section" id="demo-jingmingyuan" aria-labelledby="demo-jm-title">
+        <div class="prose-grid">
+          <div class="prose-aside">
+            <p class="kicker">Demo 03 · 静明园</p>
+            <h2 id="demo-jm-title">玉峰塔影：<br>玉泉山与玉泉湖</h2>
+            <p class="small">玉泉山 · 今不对外开放</p>
+            <div class="garden-status"><span class="tag tag-live">Demo 已出</span><span class="note">未做现场核验</span></div>
+            <p class="demo-actions">
+              <a class="link-arrow" href="gardens/jingmingyuan.html">查看静明园页面</a>
+            </p>
+          </div>
+          <div class="prose-main">
+            <figure class="demo-figure">
+              <div class="frame"><img src="assets/img/demo/jingmingyuan.webp" width="1600" height="1041" loading="lazy" decoding="async" alt="静明园玉泉山 AI 考据复原示意：山顶八角七层玉峰塔倒映湖中，山坡殿宇亭台与石桥垂柳"></div>
+              <figcaption><b>静明园 · 玉峰塔影（乾隆盛期）</b><span>AI 考据复原示意 · 未做现场核验 · CC BY-SA 4.0</span></figcaption>
+            </figure>
+            <p>“玉峰塔影”为静明园十六景之一。玉峰塔为八角七层楼阁式塔，高约 47.7 米，至今仍立于玉泉山上，是京西地标；山下玉泉湖、垂虹桥与泉池分布其间。画面据史料与公开影像，示意隔湖望山、塔影入水的景象。</p>
+            <p class="small">边界：静明园由机关使用、不对外开放，本图未做现场核验；建筑位置、体量与园内水系关系均据文献与公开资料推断，属四园中不确定性较高的一张。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="prose-section" id="demo-changchunyuan" aria-labelledby="demo-cc-title">
+        <div class="prose-grid">
+          <div class="prose-aside">
+            <p class="kicker">Demo 04 · 畅春园</p>
+            <h2 id="demo-cc-title">九经三事殿：<br>朴素御苑的想象复原</h2>
+            <p class="small">海淀 · 今仅存遗址与地名</p>
+            <div class="garden-status"><span class="tag tag-live">Demo 已出</span><span class="note">推断比例最高</span></div>
+            <p class="demo-actions">
+              <a class="link-arrow" href="gardens/changchunyuan.html">查看畅春园页面</a>
+            </p>
+          </div>
+          <div class="prose-main">
+            <figure class="demo-figure">
+              <div class="frame"><img src="assets/img/demo/changchunyuan.webp" width="1600" height="1041" loading="lazy" decoding="async" alt="畅春园九经三事殿 AI 考据复原示意：朴素卷棚灰瓦殿宇、青砖虎皮石墙与池畔垂柳"></div>
+              <figcaption><b>畅春园 · 九经三事殿（康熙盛期）</b><span>AI 考据复原示意 · 推断比例最高 · CC BY-SA 4.0</span></figcaption>
+            </figure>
+            <p>据文献记载，畅春园建筑朴素，多为小式卷棚瓦顶、虎皮石墙，不施彩绘；九经三事殿位于中路，是康熙驻跸畅春园时听政理事的正殿。画面据此表现清初御苑朴素淡雅的院落与池畔杨柳，取池水、石桥与远山的意象。</p>
+            <p class="small">边界：畅春园地面遗存极少，仅存恩佑寺、恩慕寺两座山门；本图布局与体量据文献图档估算，细部均为推断，仅作形制与氛围示意，不可当作历史实景。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="prose-section" id="interactive" aria-labelledby="sec-proto">
+        <div class="prose-grid">
+          <div class="prose-aside">
+            <p class="kicker">交互原型</p>
+            <h2 id="sec-proto">滑动 + 旋转，<br>看一座殿长出来</h2>
+            <p>拖动进度滑块，清式殿宇按「场地 → 台基 → 踏跺 → 柱网 → 梁枋 → 屋顶 → 匾额·装修 → 树木」八个阶段逐层长出来；中途可拖拽旋转、后退或自动播放。另附「卷帘对比」模式，在两幅示意画之间拉动对照。</p>
+            <p class="demo-actions">
+              <a class="btn" href="demo/growth/index.html">打开交互原型 <span class="arr" aria-hidden="true">→</span></a>
+            </p>
+          </div>
+          <div class="prose-main">
+            <div class="demo-pair">
+              <figure class="demo-figure">
+                <div class="frame"><img src="assets/img/demo/proto-growth.webp" width="1400" height="875" loading="lazy" decoding="async" alt="生长式复原原型界面：清式歇山殿宇在进度 89% 时呈现柱网、屋顶与匾额，底部为八阶段进度条"></div>
+                <figcaption><b>生长复原（3D）</b><span>进度 89% · 匾额·装修阶段</span></figcaption>
+              </figure>
+              <figure class="demo-figure">
+                <div class="frame"><img src="assets/img/demo/proto-curtain.webp" width="1400" height="875" loading="lazy" decoding="async" alt="2D 卷帘对比原型界面：左侧复原示意与右侧遗址现状示意以卷帘线分隔"></div>
+                <figcaption><b>卷帘对比（2D）</b><span>程序自绘示意 · 非实测</span></figcaption>
+              </figure>
+            </div>
+            <div class="demo-note"><b>说明：</b>原型为零外链静态页（three.js 本地托管）。殿宇是程序生成的清式五间歇山厅堂通用体量，借「勤政殿」之名演示，<b>不是对任何具体建筑的测绘复原</b>；2D 卷帘两幅画同样为程序自绘的示意，不对应实测数据。后续逐景复原接入时，替换为该景的 GLB 模型与依据卡即可。</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="prose-section" id="next" aria-labelledby="sec-next">
+        <div class="prose-grid">
+          <div class="prose-aside">
+            <p class="kicker">下一步</p>
+            <h2 id="sec-next">从 Demo 到逐景复原</h2>
+          </div>
+          <div class="prose-main">
+            <ul class="point-list">
+              <li><b>首站规划：清漪园、静宜园先行</b><span>清漪园保存格局最完整，可对照清宫绘画、样式雷图档与今日颐和园；静宜园有《静宜园二十八景图》卷可直接参照，点景可逐一落位。先分清「乾隆原构 / 光绪重建 / 后世添建」等时间断面，再动图。</span></li>
+              <li><b>逐景选点</b><span>不以“全园一次性”推进，先选 3—5 处代表景致（如前山轴线、西堤、十七孔桥），每景一图、一模型、一张依据卡。</span></li>
+              <li><b>依据与边界</b><span>每景标注直接图像、文献档案与类比推断三类依据；不确定处写“待考”，不把推断写成定论。</span></li>
+              <li><b>三维与交互</b><span>延续圆明园站标准：GLB 模型 + LOD 轻量预览 + 热点说明；交互沿用本页原型的生长式进度与卷帘对比。</span></li>
+            </ul>
+            <div class="demo-note">四园 Demo、交互原型与后续复原均为个人非官方开源项目，不代表任何官方机构。欢迎纠错与讨论：<a class="link-quiet" href="mailto:1416578309@qq.com">1416578309@qq.com</a> 或 <a class="link-quiet" href="https://github.com/Ivan666jjj/sanshan-wuyuan" target="_blank" rel="noopener">GitHub</a>。</div>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="页面导航">
+        <a class="prev" href="index.html#map"><span>← 总站</span><b>五园示意地图</b></a>
+        <a class="next" href="index.html#gardens"><span>下一站 →</span><b>五园总览</b></a>
+        <a class="back" href="index.html"><span>总站</span><b>回到首页</b></a>
+      </nav>
+    </div>
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="三山五园数字复原总站 · 返回首页">
+          <span class="brand-seal" aria-hidden="true">山</span>
+          <span class="brand-text"><b>三山五园</b><span>数字复原总站 · SANSHAN WUYUAN</span></span>
+        </a>
+        <p>个人非官方开源项目，不代表任何官方机构。复原图与三维模型为 AI 考据复原示意，不是考古测绘；史实与开放信息请以官方发布为准。</p>
+      </div>
+      <div class="footer-col">
+        <h4>五园</h4>
+        <ul>
+        <li><a href="gardens/yuanmingyuan.html">圆明园</a><span>已上线</span></li>
+        <li><a href="gardens/qingyiyuan.html">清漪园</a><span>Demo 已出</span></li>
+        <li><a href="gardens/jingyiyuan.html">静宜园</a><span>Demo 已出</span></li>
+        <li><a href="gardens/jingmingyuan.html">静明园</a><span>Demo 已出</span></li>
+        <li><a href="gardens/changchunyuan.html">畅春园</a><span>Demo 已出</span></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>本站</h4>
+        <ul>
+          <li><a href="index.html#map">示意地图</a></li>
+          <li><a href="demo.html">四园复原 Demo</a></li>
+          <li><a href="index.html#roadmap">建设路线图</a></li>
+          <li><a href="index.html#method">方法与标准</a></li>
+          <li><a href="index.html#gardens">五园总览</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>相关</h4>
+        <ul>
+          <li><a href="https://ymy-restoration.pages.dev/" target="_blank" rel="noopener">圆明园数字复原计划 ↗</a></li>
+          <li><a href="mailto:1416578309@qq.com">1416578309@qq.com</a></li>
+          <li><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-SA 4.0 许可 ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 三山五园数字复原计划 · 图像与三维模型 CC BY-SA 4.0 · 代码 MIT</span>
+      <span>更新于 2026 年 12 月</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

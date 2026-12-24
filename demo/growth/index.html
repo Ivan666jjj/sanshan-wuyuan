@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="三山五园数字复原原型：滑动 + 旋转，让一座清式殿宇从台基、柱网、梁架到屋顶逐层长出来；附 2D 卷帘对比。" />
+  <title>生长式复原原型（勤政殿形制示意）｜三山五园 · 数字复原总站</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-mode="3d">
+  <div id="app">
+    <header class="topbar">
+      <a class="brand" href="../../index.html" aria-label="返回三山五园数字复原总站">
+        <span class="brand-seal" aria-hidden="true">三山五园</span>
+        <div class="brand-text">
+          <strong>数字复原 · 交互原型</strong>
+          <span class="brand-sub">AI 考据示意 · 非考古测绘</span>
+        </div>
+      </a>
+
+      <nav class="garden-nav" aria-label="五园导航示意">
+        <a class="garden-chip" href="../../demo.html">总站<small>Demo</small></a>
+        <a class="garden-chip is-online" href="https://ymy-restoration.pages.dev/" target="_blank" rel="noopener">圆明园<small>已上线</small></a>
+        <a class="garden-chip" href="../../gardens/qingyiyuan.html#sec-demo">清漪园<small>Demo</small></a>
+        <span class="garden-chip is-current" aria-current="true">静宜园<small>原型</small></span>
+        <a class="garden-chip" href="../../gardens/jingmingyuan.html#sec-demo">静明园<small>Demo</small></a>
+        <a class="garden-chip" href="../../gardens/changchunyuan.html#sec-demo">畅春园<small>Demo</small></a>
+      </nav>
+
+      <div class="mode-tabs" role="tablist" aria-label="交互模式">
+        <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-mode="3d">生长复原</button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="2d">卷帘对比</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- ============ 3D 生长式组装 ============ -->
+      <section id="gl-wrap" aria-label="三维生长式复原画布">
+        <canvas id="gl" tabindex="0" aria-label="可拖拽旋转的三维殿宇模型，用鼠标或单指拖动旋转，双指或滚轮缩放"></canvas>
+        <div id="vignette" aria-hidden="true"></div>
+
+        <div id="scene-card" class="card">
+          <p class="crumb">五园总图 <span aria-hidden="true">›</span> 静宜园 <span aria-hidden="true">›</span> 勤政殿（形制示意）</p>
+          <h1>勤政殿 <small>· 从台基长出一座殿</small></h1>
+          <div class="stage-readout" aria-live="polite">
+            <span id="stage-index" class="stage-index">1 / 8</span>
+            <span id="stage-label" class="stage-label">场地</span>
+          </div>
+          <p id="stage-desc" class="stage-desc">夯土场院、青砖墁地与月河水面先铺开</p>
+          <p class="disclaimer">程序化清式殿宇示意体量（歇山、五间歇山厅堂的通用形制），不是对任何具体建筑的测绘复原。</p>
+        </div>
+
+        <div class="rotate-hint" id="rotate-hint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 3.6 5.4 9.7 11 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>拖拽旋转 · 滑动复原</span>
+        </div>
+      </section>
+
+      <!-- ============ 2D 卷帘对比 ============ -->
+      <section id="panel-2d" aria-label="二维卷帘对比画布">
+        <div class="compare-shell">
+          <div id="compare" class="compare">
+            <canvas id="c-restored" width="1280" height="800" aria-label="复原示意图（程序自绘）"></canvas>
+            <canvas id="c-ruin" width="1280" height="800" aria-label="遗址现状示意图（程序自绘）"></canvas>
+            <span class="tag tag-left">复原示意</span>
+            <span class="tag tag-right">遗址现状示意</span>
+            <div class="curtain-line" aria-hidden="true"><span class="curtain-knob">‹ ›</span></div>
+          </div>
+          <div class="compare-ctrl">
+            <label for="curtain-range">卷帘位置</label>
+            <input id="curtain-range" type="range" min="0" max="100" step="0.5" value="46" aria-label="卷帘位置：向左拖动露出更多复原示意，向右拖动露出更多遗址现状示意" />
+            <output id="curtain-out" for="curtain-range">46%</output>
+          </div>
+          <p class="compare-note">两幅均为程序自绘的示意画：左为乾隆盛期殿宇意象，右为焚毁后的遗址意象（仅示意“台基—柱础—踏跺残石”的读法，不对应任何实测数据）。</p>
+        </div>
+      </section>
+
+      <!-- 底部控制坞 -->
+      <div id="dock" class="dock">
+        <div class="chips" id="stage-chips" role="group" aria-label="复原阶段"></div>
+        <div class="dock-row">
+          <button id="play-btn" class="play-btn" type="button" aria-label="自动播放复原过程">
+            <svg class="ic-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+            <svg class="ic-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+          </button>
+          <input id="progress-range" class="progress" type="range" min="0" max="1000" step="1" value="0" aria-label="复原进度：0 为空白场地，1 为完整殿宇与庭院" />
+          <output id="progress-out" class="progress-out" for="progress-range">0%</output>
+        </div>
+        <div class="dock-foot">
+          <span>空格 播放/暂停 · ← → 微调 · 1–8 跳阶段</span>
+          <span class="dock-foot-right">three.js r170 本地 vendor · 零外链</span>
+        </div>
+      </div>
+
+      <div id="fallback" class="fallback" hidden>
+        <strong>当前环境无法启用 WebGL。</strong>
+        <span>已自动切到「卷帘对比」模式；三维模式在支持 WebGL2 的浏览器中可用。</span>
+      </div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
