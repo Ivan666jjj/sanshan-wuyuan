@@ -84,6 +84,69 @@ def roof_ring(w, d, h, z0, m, ov=1.0, r2=0.12, rot45=True):
     e = add_box((w + ov*2, d + ov*2, 0.24), (0, 0, z0), m)
     return o, e
 
+def add_curved_roof(w, d, h, z0, m, lift=0.55, ridge_ratio=0.46, cx=0.0, cy=0.0, rot=0.0):
+    """Curved Chinese hip roof: concave profile (t^1.5), upturned corners, proper ridge."""
+    hw = w * 0.5; hd = d * 0.5
+    rl = max(0.25, hw * ridge_ratio)
+    ts = [0.0, 0.10, 0.24, 0.42, 0.62, 0.82, 1.0]
+    verts = []; faces = []
+    def pt(x, y, t, edgeU, is_ridge=False):
+        z = h * (t ** 1.5)
+        # upturned eave corners
+        if t < 0.5:
+            lift_w = (1.0 - t * 2.0) ** 2
+            z += lift * lift_w * (abs(edgeU - 0.5) * 2.0) ** 2.6
+            # slight outward flare at eave
+            k = 1.0 + 0.06 * lift_w
+            x *= k; y *= k
+        return (x, y, z0 + z)
+    # four slopes: (baseA, baseB, topA, topB, is_tri)
+    slopes = [
+        ((-hw, -hd), (hw, -hd), (-rl, 0), (rl, 0)),      # front (-Y)
+        ((hw, hd), (-hw, hd), (rl, 0), (-rl, 0)),        # back (+Y)
+        ((hw, -hd), (hw, hd), (rl, 0), (rl, 0)),         # right (+X)
+        ((-hw, hd), (-hw, -hd), (-rl, 0), (-rl, 0)),     # left (-X)
+    ]
+    for (a, b, ta, tb) in slopes:
+        base_idx = len(verts)
+        nt = len(ts)
+        nu = 6
+        for it, t in enumerate(ts):
+            for iu in range(nu + 1):
+                u = iu / nu
+                bx = a[0] + (b[0] - a[0]) * u
+                by = a[1] + (b[1] - a[1]) * u
+                tx = ta[0] + (tb[0] - ta[0]) * u
+                ty = ta[1] + (tb[1] - ta[1]) * u
+                x = bx + (tx - bx) * t
+                y = by + (ty - by) * t
+                verts.append(pt(x, y, t, u))
+        for it in range(nt - 1):
+            for iu in range(nu):
+                i0 = base_idx + it * (nu + 1) + iu
+                i1 = i0 + 1
+                i2 = i0 + (nu + 1)
+                i3 = i2 + 1
+                faces.append((i0, i1, i3, i2))
+    # ridge cap (thin box-ish along ridge)
+    rl2 = rl
+    cap = [
+        (-rl2, -0.12, z0 + h), (rl2, -0.12, z0 + h), (rl2, 0.12, z0 + h), (-rl2, 0.12, z0 + h),
+        (-rl2, -0.12, z0 + h + 0.22), (rl2, -0.12, z0 + h + 0.22), (rl2, 0.12, z0 + h + 0.22), (-rl2, 0.12, z0 + h + 0.22),
+    ]
+    bi = len(verts); verts.extend(cap)
+    faces += [(bi, bi+1, bi+2, bi+3), (bi+4, bi+7, bi+6, bi+5), (bi, bi+4, bi+5, bi+1), (bi+1, bi+5, bi+6, bi+2), (bi+2, bi+6, bi+7, bi+3), (bi+3, bi+7, bi+4, bi)]
+    mesh = bpy.data.meshes.new('roof'); mesh.from_pydata(verts, [], faces); mesh.update()
+    obj = bpy.data.objects.new('roof', mesh); bpy.context.collection.objects.link(obj)
+    if rot:
+        obj.rotation_euler = (0, 0, rot)
+    obj.location = (cx, cy, 0)
+    obj.data.materials.append(m)
+    for poly in obj.data.polygons:
+        poly.use_smooth = True
+    return obj
+
+
 def hall(name, w, d, h, roof_mat, wall_mat, opts=None):
     opts = opts or {}
     base_h = opts.get('base_h', 1.2)
@@ -113,9 +176,9 @@ def hall(name, w, d, h, roof_mat, wall_mat, opts=None):
     add_box((w*0.96, d*0.9, 0.5), (0, 0, z + body_h + 0.25), mat('dark', COL['dark']))
     # roof
     rh = h * 0.46
-    roof_ring(w, d, rh, z + body_h + 0.5, mat('roof', roof_mat), ov=1.15)
+    add_curved_roof(w + 2.6, d + 2.6, rh, z + body_h + 0.5, mat('roof', roof_mat), lift=0.55)
     if double:
-        roof_ring(w*0.72, d*0.7, rh*0.72, z + body_h + 0.5 + rh*0.55, mat('roof', roof_mat), ov=0.95)
+        add_curved_roof(w*0.74 + 2.0, d*0.72 + 2.0, rh*0.72, z + body_h + 0.5 + rh*0.62, mat('roof', roof_mat), lift=0.45)
     return z + body_h + 0.5 + rh + (rh*0.5 if double else 0)
 
 def pagoda(name, tiers, radius, totalH, body_hex, roof_hex, base_h=2.0, base_w=None):
@@ -279,7 +342,7 @@ def build_shanchumen():
     # plaque
     add_box((2.8, 0.2, 1.2), (0, -2.62, 1+6.2), mat('stone', COL['white']))
     # roof
-    roof_ring(15, 7.5, 3.4, 8.5, mat('glaze', COL['glaze']), ov=1.2)
+    add_curved_roof(16.5, 8.5, 3.4, 8.5, mat('glaze', COL['glaze']), lift=0.5)
     add_box((0.6, 7.8, 0.5), (0, 0, 8.8), mat('dark', COL['dark']))
     finish('shanchumen')
 
@@ -328,8 +391,8 @@ def build_donggongmen():
     for dx in (-13, -4, 4, 13):
         add_cyl(0.5, 7.5, (dx, -4.6, 1.2+3.75), mat('red2', COL['red2']), vertices=10)
     add_box((28, 9, 0.6), (0,0,1.2+7.5+0.3), mat('dark', COL['dark']))
-    roof_ring(26, 9, 4.4, 1.2+7.5+0.6, mat('glaze', COL['glaze']), ov=1.6)
-    roof_ring(18, 6, 2.8, 1.2+7.5+0.6+2.2, mat('glaze', COL['glaze']), ov=1.1)
+    add_curved_roof(29, 11.5, 4.4, 1.2+7.5+0.6, mat('glaze', COL['glaze']), lift=0.65)
+    add_curved_roof(20, 8.5, 2.8, 1.2+7.5+0.6+2.5, mat('glaze', COL['glaze']), lift=0.5)
     # steps
     for i in range(4):
         add_box((12, 0.6, 0.3), (0, -5.4 - i*0.5, 1.0 - i*0.25), mat('stone2', COL['stone2']))

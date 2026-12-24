@@ -5,6 +5,7 @@
 import * as THREE from '../demo/growth/vendor/three.module.js';
 import { OrbitControls } from '../demo/growth/vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { mergeGeometries } from './utils/BufferGeometryUtils.js';
 
 const DATA = window.SSWY_MAP_DATA;
 if (!DATA || !DATA.gardens) {
@@ -113,8 +114,9 @@ function heightAt(g, x, z) {
     if (v > h) h = v;
   }
   let rel = (h * (g.vexag || 1)) / 10;
-  // 轻微地形起伏，避免完全光滑
-  rel += (hash2(x * 0.31, z * 0.29) - 0.5) * 0.12;
+  // 自然起伏：丘陵高度越大起伏越明显；平地只保留极轻纹理
+  const n = Math.sin(x * 0.21 + z * 0.17) * 0.5 + Math.sin(x * 0.47 - z * 0.33) * 0.28 + (hash2(x * 0.73, z * 0.61) - 0.5) * 0.5;
+  rel += Math.max(0, n) * Math.min(1.15, rel * 0.12 + 0.035);
   return LAND_Y + Math.max(0, rel);
 }
 
@@ -308,7 +310,7 @@ function initRenderer() {
   renderer.setSize(stage.clientWidth, stage.clientHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   stage.appendChild(renderer.domElement);
@@ -334,24 +336,31 @@ function disposeWorld() {
 
 function buildTerrain(g, world) {
   const ex = g.extent;
-  const margin = 26;
+  const margin = 42;
   const minX = ex.minX - margin;
   const maxX = ex.maxX + margin;
   const minZ = ex.minZ - margin;
   const maxZ = ex.maxZ + margin;
-  const N = 150;
+  const N = 170;
   const W = maxX - minX;
   const D = maxZ - minZ;
   const geo = new THREE.PlaneGeometry(W, D, N, N);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   const colors = [];
-  const cLow = new THREE.Color(g.id === 'jingyiyuan' ? '#c2ac78' : '#b7bd8d');
-  const cMid = new THREE.Color(g.id === 'jingyiyuan' ? '#a86f3c' : '#8b9a6b');
-  const cHigh = new THREE.Color(g.id === 'jingyiyuan' ? '#854a2f' : '#647a5c');
+  const autumn = g.id === 'jingyiyuan';
+  const pal = autumn
+    ? { low: '#a8985f', mid: '#b1783f', high: '#86492f', fA: '#c4ae76', fB: '#9fa972' }
+    : { low: '#98ab72', mid: '#7e9861', high: '#b5a67c', fA: '#c6b882', fB: '#a1ad75' };
+  const cLow = new THREE.Color(pal.low);
+  const cMid = new THREE.Color(pal.mid);
+  const cHigh = new THREE.Color(pal.high);
+  const cFA = new THREE.Color(pal.fA);
+  const cFB = new THREE.Color(pal.fB);
   const c = new THREE.Color();
-  let maxH = 1;
+  const c2 = new THREE.Color();
   const heights = new Float32Array(pos.count);
+  let maxH = 1;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i) + (minX + maxX) / 2;
     const z = pos.getZ(i) + (minZ + maxZ) / 2;
@@ -362,45 +371,160 @@ function buildTerrain(g, world) {
     pos.setZ(i, z);
     pos.setY(i, h);
   }
+  const span = Math.max(0.6, maxH - LAND_Y);
   for (let i = 0; i < pos.count; i++) {
-    const t = clamp((heights[i] - 0.1) / maxH, 0, 1);
-    if (t < 0.5) c.copy(cLow).lerp(cMid, t * 2);
-    else c.copy(cMid).lerp(cHigh, (t - 0.5) * 2);
-    // 细碎色变
-    const x = pos.getX(i), z = pos.getZ(i);
-    const n = (hash2(x * 0.7, z * 0.6) - 0.5) * 0.09;
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const t = clamp((heights[i] - LAND_Y) / span, 0, 1);
+    if (t < 0.45) c.copy(cLow).lerp(cMid, t / 0.45);
+    else c.copy(cMid).lerp(cHigh, (t - 0.45) / 0.55);
+    // 平地的田畴拼块（呼应圆明园沙盘的周边田园质感）
+    if (t < 0.07) {
+      const px = Math.floor((x + 400) / 11);
+      const pz = Math.floor((z + 400) / 8);
+      const f = ((Math.sin(px * 12.9898 + pz * 78.233) * 43758.5453) % 1 + 1) % 1;
+      c2.copy(f > 0.5 ? cFA : cFB);
+      c.lerp(c2, 0.42);
+    }
+    const n = (hash2(x * 0.7, z * 0.6) - 0.5) * 0.1;
     c.offsetHSL(0, 0, n);
     colors.push(c.r, c.g, c.b);
   }
   setColorAttr(geo, colors);
   geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.98, metalness: 0 }));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0 }));
   mesh.name = 'terrain';
   mesh.receiveShadow = true;
   world.add(mesh);
 
-  // 远处大地面（避免边缘露底）
-  const far = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), makeMat('#e7e0cf', { roughness: 1 }));
+  // 远处地面（避免边缘露底）
+  const far = new THREE.Mesh(new THREE.PlaneGeometry(3600, 3600), new THREE.MeshStandardMaterial({ color: new THREE.Color('#c9bd9f'), roughness: 1 }));
   far.rotation.x = -Math.PI / 2;
-  far.position.set((minX + maxX) / 2, 0.02, (minZ + maxZ) / 2);
+  far.position.set((minX + maxX) / 2, 0.0, (minZ + maxZ) / 2);
   world.add(far);
+
+  buildBackdrop(g, world, (minX + maxX) / 2, (minZ + maxZ) / 2, Math.max(W, D));
+}
+
+function buildBackdrop(g, world, cx, cz, span) {
+  // 远山剪影两圈：柔和、雾化，像沙盘远处的西山
+  const layers = [
+    { r: span * 0.55, h0: 6.5, h1: 17, color: '#8ea295', phase: 0.7, op: 1 },
+    { r: span * 0.70, h0: 10, h1: 26, color: '#a7b9ac', phase: 2.3, op: 1 },
+  ];
+  const segs = 160;
+  for (const L of layers) {
+    const pos = [];
+    const idx = [];
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const rr = L.r * (1 + 0.05 * Math.sin(a * 3 + L.phase));
+      const x = cx + Math.cos(a) * rr;
+      const z = cz + Math.sin(a) * rr;
+      const h = L.h0 + (L.h1 - L.h0) * (0.5 + 0.30 * Math.sin(a * 5 + L.phase) + 0.18 * Math.sin(a * 11 + 1.3) + 0.12 * Math.sin(a * 23 + L.phase * 2));
+      pos.push(x, -1.5, z, x, h, z);
+      if (i < segs) {
+        const k = i * 2;
+        idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(L.color), side: THREE.DoubleSide, fog: true });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.renderOrder = -1;
+    world.add(mesh);
+  }
 }
 
 function buildWater(g, world) {
+  const wy = g.waterLevel ?? WATER_Y;
+  const uniforms = {
+    uTime: { value: 0 },
+    uDeep: { value: new THREE.Color('#2a6270') },
+    uShallow: { value: new THREE.Color('#4a8c98') },
+    uSky: { value: new THREE.Color('#a9c3ca') },
+    uSun: { value: new THREE.Color('#ffe2b0') },
+    uSunDir: { value: new THREE.Vector3(-0.55, 0.42, 0.55).normalize() },
+  };
+  state.waterMats = state.waterMats || [];
+  const vert = `
+    varying vec3 vWorld;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vWorld = wp.xyz;
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }`;
+  const frag = `
+    uniform float uTime;
+    uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSky; uniform vec3 uSun; uniform vec3 uSunDir;
+    varying vec3 vWorld;
+    float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float n2(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), u.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), u.x), u.y); }
+    void main() {
+      vec2 p = vWorld.xz;
+      float t = uTime;
+      float w1 = sin(p.x * 0.9 + t * 0.9) * cos(p.y * 0.8 - t * 0.7);
+      float w2 = sin(p.x * 2.3 - p.y * 1.7 + t * 1.4) * 0.5;
+      float ripple = n2(p * 1.7 + vec2(t * 0.32, -t * 0.2)) - 0.5;
+      vec3 N = normalize(vec3((w1 * 0.06 + w2 * 0.04 + ripple * 0.22), 1.0, (w2 * 0.05 - w1 * 0.03 + ripple * 0.18)));
+      vec3 V = normalize(cameraPosition - vWorld);
+      float fres = clamp(pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.5 + 0.04, 0.0, 0.55);
+      float depth = n2(p * 0.23 + vec2(3.1, 7.7));
+      vec3 base = mix(uDeep, uShallow, 0.42 + 0.28 * depth + 0.08 * w1);
+      vec3 refl = mix(uSky * 0.8, uSun * 0.4, 0.2);
+      vec3 col = mix(base, refl, fres * 0.55);
+      vec3 L = normalize(uSunDir); vec3 H = normalize(L + V);
+      col += uSun * pow(max(dot(N, H), 0.0), 90.0) * 0.22;
+      col += uSun * pow(max(dot(N, H), 0.0), 420.0) * 0.9;
+      gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`;
+  const waterMat = new THREE.ShaderMaterial({
+    uniforms, vertexShader: vert, fragmentShader: frag,
+    transparent: false, depthWrite: true,
+  });
+  state.waterMats.push(waterMat);
+  const bankMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#d8cfbc'), roughness: 0.9, metalness: 0 });
   for (const w of g.water || []) {
     if (!w.pts || w.pts.length < 3) continue;
     const shape = new THREE.Shape();
-    w.pts.forEach(([x, z], i) => {
-      if (i === 0) shape.moveTo(x, -z);
-      else shape.lineTo(x, -z);
-    });
+    w.pts.forEach(([x, z], i) => { if (i === 0) shape.moveTo(x, -z); else shape.lineTo(x, -z); });
     shape.closePath();
     const geo = new THREE.ShapeGeometry(shape);
     geo.rotateX(-Math.PI / 2);
-    const mesh = new THREE.Mesh(geo, makeMat('#4f8188', { roughness: 0.22, metalness: 0.08, transparent: true, opacity: 0.9 }));
-    mesh.position.y = g.waterLevel ?? WATER_Y;
+    const mesh = new THREE.Mesh(geo, waterMat);
+    mesh.position.y = wy;
     mesh.renderOrder = 1;
     world.add(mesh);
+
+    // 石驳岸：沿多边形边缘的窄带（略微抬高于水面）
+    const pts = w.pts;
+    const bankPos = [];
+    const bankIdx = [];
+    const half = 0.3;
+    for (let i = 0; i < pts.length; i++) {
+      const p0 = pts[i], p1 = pts[(i + 1) % pts.length];
+      const dx = p1[0] - p0[0], dz = p1[1] - p0[1];
+      const len = Math.hypot(dx, dz) || 1;
+      const nx = -dz / len, nz = dx / len;
+      const y = wy + 0.045;
+      bankPos.push(p0[0] + nx * half, y, p0[1] + nz * half, p0[0] - nx * half, y, p0[1] - nz * half,
+                    p1[0] + nx * half, y, p1[1] + nz * half, p1[0] - nx * half, y, p1[1] - nz * half);
+      const k = i * 4;
+      bankIdx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+    }
+    const bgeo = new THREE.BufferGeometry();
+    bgeo.setAttribute('position', new THREE.Float32BufferAttribute(bankPos, 3));
+    bgeo.setIndex(bankIdx);
+    bgeo.computeVertexNormals();
+    const bank = new THREE.Mesh(bgeo, bankMat);
+    bank.renderOrder = 2;
+    world.add(bank);
   }
 }
 
@@ -440,25 +564,42 @@ function buildBoundaries(g, world) {
 function buildPath(g, world) {
   const pts = g.path || [];
   if (pts.length < 2) return;
-  const out = [];
+  const samples = [];
   for (let i = 0; i < pts.length - 1; i++) {
     const [x0, z0] = pts[i];
     const [x1, z1] = pts[i + 1];
-    const steps = Math.max(4, Math.round(Math.hypot(x1 - x0, z1 - z0) / 2));
-    for (let k = 0; k <= steps; k++) {
+    const steps = Math.max(4, Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.4));
+    for (let k = 0; k < steps; k++) {
       const t = k / steps;
-      const x = x0 + (x1 - x0) * t;
-      const z = z0 + (z1 - z0) * t;
-      let y = heightAt(g, x, z) + 0.12;
-      if (g.waterLevel != null) y = Math.max(y, (g.waterLevel || WATER_Y) + 0.12);
-      out.push(new THREE.Vector3(x, y, z));
+      samples.push([x0 + (x1 - x0) * t, z0 + (z1 - z0) * t]);
     }
   }
-  const geo = new THREE.BufferGeometry().setFromPoints(out);
-  const mat = new THREE.LineDashedMaterial({ color: 0xb58c46, dashSize: 1.1, gapSize: 0.7, transparent: true, opacity: 0.9 });
-  const line = new THREE.Line(geo, mat);
-  line.computeLineDistances();
-  world.add(line);
+  samples.push(pts[pts.length - 1]);
+  const half = 0.42;
+  const pos = [];
+  const idx = [];
+  const wy = g.waterLevel ?? WATER_Y;
+  for (let i = 0; i < samples.length; i++) {
+    const a = samples[Math.max(0, i - 1)];
+    const b = samples[Math.min(samples.length - 1, i + 1)];
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const len = Math.hypot(dx, dz) || 1;
+    const nx = -dz / len, nz = dx / len;
+    const [x, z] = samples[i];
+    const y = Math.max(heightAt(g, x, z) + 0.06, wy + 0.09);
+    pos.push(x + nx * half, y, z + nz * half, x - nx * half, y, z - nz * half);
+    if (i < samples.length - 1) {
+      const k = i * 2;
+      idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: new THREE.Color('#d9cba6'), roughness: 0.95, side: THREE.DoubleSide }));
+  mesh.receiveShadow = true;
+  world.add(mesh);
 }
 
 function makeBuilding(lm, g) {
@@ -549,50 +690,142 @@ function mulberry32(seed) {
   };
 }
 
-function buildTrees(g, world) {
-  const counts = { jingyiyuan: 520, qingyiyuan: 190, jingmingyuan: 150, changchunyuan: 110 };
-  const count = counts[g.id] || 120;
-  const rng = mulberry32(g.id.length * 7919 + 13);
-  const ex = g.extent;
-  const minX = ex.minX - 8, maxX = ex.maxX + 8, minZ = ex.minZ - 8, maxZ = ex.maxZ + 8;
-  const water = g.water || [];
-  const autumn = g.id === 'jingyiyuan';
-  const palette = autumn ? ['#9c4a2a', '#b5672f', '#c9903c', '#7d803f', '#a8562e'] : ['#5f7a55', '#6f8a5f', '#4f6a4c', '#7c8f63'];
-  const geo = new THREE.ConeGeometry(0.42, 1.25, 5);
-  geo.translate(0, 0.625, 0);
-  const mat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
-  const inst = new THREE.InstancedMesh(geo, mat, count);
-  const dummy = new THREE.Object3D();
-  const color = new THREE.Color();
-  let placed = 0, guard = 0;
-  while (placed < count && guard < count * 12) {
-    guard += 1;
-    const x = minX + rng() * (maxX - minX);
-    const z = minZ + rng() * (maxZ - minZ);
-    let inWater = false;
-    for (const w of water) {
-      if (pointInPoly(x, z, w.pts)) { inWater = true; break; }
-    }
-    if (inWater) continue;
-    const h = heightAt(g, x, z);
-    if (autumn && h < 0.55 && rng() < 0.72) continue;
-    if (!autumn && h > 0.5 && rng() < 0.45) continue;
-    const sc = 0.7 + rng() * 0.9;
-    dummy.position.set(x, h, z);
-    dummy.scale.set(sc, sc * (0.9 + rng() * 0.4), sc);
-    dummy.rotation.y = rng() * Math.PI * 2;
-    dummy.updateMatrix();
-    inst.setMatrixAt(placed, dummy.matrix);
-    color.set(palette[Math.floor(rng() * palette.length)]);
-    inst.setColorAt(placed, color);
-    placed += 1;
+let TREE_GEO = null;
+let TRUNK_GEO = null;
+function getTreeGeos() {
+  if (TREE_GEO) return [TREE_GEO, TRUNK_GEO];
+  const parts = [];
+  const specs = [
+    [1.0, 0, 0, 0, 0.86],
+    [0.72, 0.66, -0.08, 0.18, 0.82],
+    [0.68, -0.58, -0.02, -0.26, 0.82],
+    [0.55, 0.12, 0.44, -0.08, 0.8],
+  ];
+  for (const [r, x, y, z, sy] of specs) {
+    const geo = new THREE.IcosahedronGeometry(r, 0);
+    geo.scale(1, sy, 1);
+    geo.translate(x, y, z);
+    if (geo.attributes.uv) geo.deleteAttribute('uv');
+    parts.push(geo);
   }
-  inst.count = placed;
-  inst.instanceMatrix.needsUpdate = true;
-  if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-  inst.frustumCulled = false;
-  inst.castShadow = true;
-  world.add(inst);
+  TREE_GEO = mergeGeometries(parts, false);
+  TRUNK_GEO = new THREE.CylinderGeometry(0.07, 0.12, 1, 5);
+  TRUNK_GEO.translate(0, 0.5, 0);
+  return [TREE_GEO, TRUNK_GEO];
+}
+
+function buildTrees(g, world) {
+  const mobile = typeof window !== 'undefined' && window.innerWidth < 800;
+  const counts = { jingyiyuan: 4200, qingyiyuan: 3200, jingmingyuan: 1700, changchunyuan: 1500 };
+  const count = Math.round((counts[g.id] || 1200) * (mobile ? 0.55 : 1));
+  const rng = mulberry32((g.id.length + 3) * 7919 + 17);
+  const ex = g.extent;
+  const minX = ex.minX - 34, maxX = ex.maxX + 34, minZ = ex.minZ - 34, maxZ = ex.maxZ + 34;
+  const water = g.water || [];
+  const inWater = (x, z) => {
+    for (const w of water) if (pointInPoly(x, z, w.pts)) return true;
+    return false;
+  };
+  const nearLandmark = (x, z) => {
+    for (const lm of g.landmarks || []) {
+      if (lm.type === 'peak' || lm.type === 'water') continue;
+      const dx = x - lm.x, dz = z - lm.z;
+      if (dx * dx + dz * dz < 6.5) return true;
+    }
+    return false;
+  };
+  const autumn = g.id === 'jingyiyuan';
+  const palette = autumn
+    ? ['#a44e2a', '#b9652e', '#c98636', '#8f4628', '#78873f', '#cf9a45', '#9a7a3c']
+    : ['#4f7346', '#5d7f4e', '#6c8c55', '#7b985d', '#456840', '#88a268', '#5a7d52'];
+  const colors = palette.map((h) => new THREE.Color(h));
+
+  const trees = [];
+  let guard = 0;
+  while (trees.length < count && guard < count * 14) {
+    guard += 1;
+    // 聚集式散布：随机中心 + 局部偏移，更像林地而不是均匀撒点
+    const cxp = minX + rng() * (maxX - minX);
+    const czp = minZ + rng() * (maxZ - minZ);
+    const k = 2 + Math.floor(rng() * 4);
+    for (let j = 0; j < k && trees.length < count; j++) {
+      const x = cxp + (rng() - 0.5) * 9;
+      const z = czp + (rng() - 0.5) * 9;
+      if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+      if (inWater(x, z) || nearLandmark(x, z)) continue;
+      const h = heightAt(g, x, z);
+      const t = clamp((h - LAND_Y) / (g.peaksLocal && g.peaksLocal.length ? (g.id === 'jingyiyuan' ? 40 : 18) : 1), 0, 1);
+      const p = autumn ? (0.35 + 0.55 * Math.min(1, t * 2.2)) : (0.42 + 0.35 * t);
+      if (rng() > p) continue;
+      const conifer = rng() < (autumn ? 0.1 : 0.16);
+      const scale = (0.6 + rng() * 0.85) * (conifer ? 0.85 : 1);
+      const trunkH = (0.5 + rng() * 0.55) * scale * (conifer ? 0.8 : 1);
+      trees.push({
+        x, z, y: h,
+        trunkH,
+        crownR: (0.46 + rng() * 0.46) * scale * (conifer ? 0.62 : 1),
+        crownY: conifer ? 0.95 : 0.6,
+        sy: conifer ? 1.9 : (0.85 + rng() * 0.3),
+        rot: rng() * Math.PI * 2,
+        color: conifer ? new THREE.Color(autumn ? '#5e5a34' : '#3f5b3c') : colors[Math.floor(rng() * colors.length)],
+      });
+    }
+  }
+
+  // 湖畔垂柳：沿湖面边界取点，种在岸线外侧
+  if (water.length) {
+    const wc = new THREE.Color('#98b579');
+    for (const w of water) {
+      const pts = w.pts;
+      let cx = 0, cz = 0;
+      for (const [x, z] of pts) { cx += x; cz += z; }
+      cx /= pts.length; cz /= pts.length;
+      const step = Math.max(1, Math.floor(pts.length / 26));
+      for (let i = 0; i < pts.length; i += step) {
+        const [px, pz] = pts[i];
+        const dx = px - cx, dz = pz - cz;
+        const len = Math.hypot(dx, dz) || 1;
+        const off = 1.1 + rng() * 1.6;
+        const x = px + (dx / len) * off + (rng() - 0.5) * 1.2;
+        const z = pz + (dz / len) * off + (rng() - 0.5) * 1.2;
+        if (inWater(x, z) || nearLandmark(x, z)) continue;
+        const h = heightAt(g, x, z);
+        const scale = 0.7 + rng() * 0.55;
+        trees.push({ x, z, y: h, trunkH: 0.75 * scale, crownR: 0.62 * scale, crownY: 0.72, sy: 1.12, rot: rng() * 6.28, color: wc });
+      }
+    }
+  }
+
+  const [treeGeo, trunkGeo] = getTreeGeos();
+  const canopyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0 });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#6a4b36'), roughness: 0.96, metalness: 0 });
+  const n = trees.length;
+  const canopy = new THREE.InstancedMesh(treeGeo, canopyMat, n);
+  const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, n);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < n; i++) {
+    const t = trees[i];
+    dummy.position.set(t.x, t.y + t.trunkH + t.crownR * t.crownY, t.z);
+    dummy.rotation.set(0, t.rot, 0);
+    dummy.scale.set(t.crownR, t.crownR * t.sy, t.crownR);
+    dummy.updateMatrix();
+    canopy.setMatrixAt(i, dummy.matrix);
+    canopy.setColorAt(i, t.color);
+    dummy.position.set(t.x, t.y, t.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(t.crownR * 1.1, t.trunkH, t.crownR * 1.1);
+    dummy.updateMatrix();
+    trunks.setMatrixAt(i, dummy.matrix);
+  }
+  canopy.instanceMatrix.needsUpdate = true;
+  if (canopy.instanceColor) canopy.instanceColor.needsUpdate = true;
+  trunks.instanceMatrix.needsUpdate = true;
+  canopy.castShadow = true;
+  canopy.receiveShadow = false;
+  trunks.castShadow = true;
+  canopy.frustumCulled = false;
+  trunks.frustumCulled = false;
+  world.add(canopy, trunks);
 }
 
 function makeLabel(text, cls, onClick, aria) {
@@ -727,10 +960,10 @@ function setCameraForGarden(g) {
   state.controls.minDistance = dist * 0.22;
   state.controls.maxDistance = dist * 2.4;
   state.controls.update();
-  state.scene.fog = new THREE.Fog(new THREE.Color('#e7e0cf'), dist * 1.25, dist * 2.9);
+  state.scene.fog = new THREE.Fog(new THREE.Color('#e9ddc6'), dist * 1.35, dist * 3.4);
   const sun = state.sun;
   if (sun) {
-    sun.position.set(cx + w * 0.18, dist * 0.85, cz + d * 0.35);
+    sun.position.set(cx - w * 0.32, dist * 0.62, cz + d * 0.42);
     sun.target.position.set(cx, 0.5, cz);
     sun.target.updateMatrixWorld();
     const r = Math.max(w, d) * 0.65;
@@ -795,6 +1028,7 @@ async function buildGarden(gid) {
   // remove labels
   state.labels.forEach((l) => l.el.remove());
   state.labels = [];
+  state.waterMats = [];
   disposeWorld();
 
   const world = new THREE.Group();
@@ -842,6 +1076,10 @@ function projectLabels() {
 
 function animate() {
   state.raf = requestAnimationFrame(animate);
+  const t = state.clock.getElapsedTime();
+  if (state.waterMats) {
+    for (const m of state.waterMats) m.uniforms.uTime.value = t;
+  }
   state.controls.update();
   state.renderer.render(state.scene, state.camera);
   projectLabels();
@@ -897,15 +1135,31 @@ function initUI() {
   window.addEventListener('resize', onResize);
 }
 
+function makeSkyTexture() {
+  const c = document.createElement('canvas');
+  c.width = 32; c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#b9d0dd');
+  g.addColorStop(0.42, '#dfe3d6');
+  g.addColorStop(0.72, '#f0e2c6');
+  g.addColorStop(1, '#ead8b8');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 32, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function main() {
   state.renderer = initRenderer();
   state.scene = new THREE.Scene();
-  state.scene.background = new THREE.Color('#e7e0cf');
+  state.scene.background = makeSkyTexture();
   state.camera = new THREE.PerspectiveCamera(42, stage.clientWidth / Math.max(1, stage.clientHeight), 0.5, 4000);
 
-  const hemi = new THREE.HemisphereLight(0xfff8ea, 0x6b6952, 0.95);
+  const hemi = new THREE.HemisphereLight(0xe4eef5, 0x6f6549, 0.95);
   state.scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff1d6, 2.5);
+  const sun = new THREE.DirectionalLight(0xffdfae, 2.55);
   sun.position.set(180, 260, 120);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -914,7 +1168,7 @@ function main() {
   state.scene.add(sun);
   state.scene.add(sun.target);
   state.sun = sun;
-  const fill = new THREE.DirectionalLight(0xcfe0ee, 0.45);
+  const fill = new THREE.DirectionalLight(0xbdd6e8, 0.4);
   fill.position.set(-140, 90, -160);
   state.scene.add(fill);
 
