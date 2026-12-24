@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>四园三维舆图（试作）｜三山五园 · 数字复原总站</title>
+<meta name="description" content="三山五园 · 四园三维舆图（试作）：清漪园、静明园、静宜园、畅春园。地形高程场据 OSM 山峰高程与文献推演，水系与公园轮廓来自 OpenStreetMap，地标坐标经高德 POI 与文献校对；非考古测绘。">
+<meta name="theme-color" content="#F6F2E9">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="m3-header">
+  <a class="m3-brand" href="../index.html" aria-label="返回三山五园数字复原总站">
+    <span class="m3-seal" aria-hidden="true">山</span>
+    <span class="m3-brand-text"><b>三山五园</b><small>四园三维舆图 · 试作</small></span>
+  </a>
+  <nav class="m3-tabs" id="garden-tabs" aria-label="切换园林"></nav>
+  <a class="m3-back" href="../index.html#map">← 返回总站舆图</a>
+</header>
+
+<main class="m3-main">
+  <div id="stage" class="m3-stage" role="img" aria-label="四园三维舆图画布：可拖拽旋转、滚轮缩放、点击标注查看依据"></div>
+
+  <aside class="m3-panel" aria-live="polite">
+    <p class="m3-kicker" id="panel-kicker"></p>
+    <h1 class="m3-title" id="panel-title"></h1>
+    <p class="m3-modern" id="panel-modern"></p>
+    <p class="m3-summary" id="panel-summary"></p>
+    <ul class="m3-stats" id="panel-stats"></ul>
+    <div class="m3-lm-list" id="panel-landmarks" aria-label="本园标注"></div>
+    <details class="m3-lit">
+      <summary>文献线索（万方检索 · 摘要级）</summary>
+      <ul id="panel-lit"></ul>
+    </details>
+    <p class="m3-hint">拖拽旋转 · 滚轮 / 双指缩放 · 点标注查看依据与坐标</p>
+  </aside>
+
+  <div class="m3-controls" role="group" aria-label="视图控制">
+    <button type="button" id="btn-rotate" class="m3-btn" aria-pressed="true">自动旋转</button>
+    <button type="button" id="btn-labels" class="m3-btn" aria-pressed="true">显示标注</button>
+    <button type="button" id="btn-reset" class="m3-btn">复位视角</button>
+  </div>
+
+  <div class="m3-legend" aria-label="图例">
+    <span><i class="lg terrain"></i>山体</span>
+    <span><i class="lg water"></i>水系（OSM）</span>
+    <span><i class="lg bldg"></i>古建示意</span>
+    <span><i class="lg exist"></i>现存</span>
+    <span><i class="lg gone"></i>已毁 / 示意</span>
+    <span><i class="lg line"></i>历史范围</span>
+  </div>
+
+  <div class="m3-card" id="lm-card" hidden>
+    <div class="m3-card-head">
+      <div>
+        <p class="m3-card-kicker" id="lm-status"></p>
+        <h2 id="lm-name"></h2>
+        <p class="m3-card-en" id="lm-en"></p>
+      </div>
+      <button type="button" class="m3-card-close" id="lm-close" aria-label="关闭标注说明">×</button>
+    </div>
+    <p class="m3-card-note" id="lm-note"></p>
+    <p class="m3-card-coord" id="lm-coord"></p>
+    <div class="m3-card-src" id="lm-src"></div>
+  </div>
+
+  <p class="m3-source">地形：由 OSM 山峰高程与文献推演的高度场（视觉放大）· 水系 / 公园轮廓：© OpenStreetMap contributors（ODbL）· 地标：高德 POI 与万方检索文献校对 · 建筑为示意体量，非考古测绘 · CC BY-SA 4.0</p>
+
+  <div class="m3-fallback" id="fallback" hidden>
+    <p>当前环境无法启用 WebGL。本页为四园三维舆图试作；可先<a href="../index.html#mountains">查看三山卡片</a>或<a href="../demo.html">四园复原 Demo</a>。</p>
+  </div>
+</main>
+
+<script src="./data.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
