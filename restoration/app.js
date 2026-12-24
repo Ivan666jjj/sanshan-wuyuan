@@ -6,7 +6,7 @@
   var introEl = document.getElementById('rp-intro');
   var tiersEl = document.getElementById('rp-tiers');
   var footEl = document.getElementById('rp-foot');
-  if (titleEl) titleEl.textContent = '小批量复原 · 第一批（' + D.scenes.length + ' 景）';
+  if (titleEl) titleEl.textContent = '小批量复原 · ' + (D.batches ? D.batches.length + ' 批' : '第一批') + '（' + D.scenes.length + ' 景）';
   if (introEl) introEl.textContent = D.intro;
 
   function el(tag, cls, text) {
@@ -27,7 +27,16 @@
     tiersEl.appendChild(li);
   });
 
+  var lastBatch = null;
   D.scenes.forEach(function (s) {
+    if (s.batch && s.batch !== lastBatch) {
+      lastBatch = s.batch;
+      var bmeta = (D.batches || []).filter(function (b) { return b.n === s.batch; })[0];
+      var count = D.scenes.filter(function (x) { return x.batch === s.batch; }).length;
+      var bh = el('h2', 'rp-batch', '第' + (s.batch === 1 ? '一' : s.batch === 2 ? '二' : s.batch) + '批 · ' + count + ' 景' + (bmeta ? ' · ' + bmeta.label.split('·').slice(-1)[0].trim() : ''));
+      bh.id = 'batch-' + s.batch;
+      root.appendChild(bh);
+    }
     var card = el('article', 'rp-card');
     card.id = s.id;
 
@@ -71,6 +80,7 @@
 
     var body = el('div', 'rp-body');
     var meta = el('div', 'rp-meta');
+    if (s.batch) meta.appendChild(el('span', 'rp-tag', '第' + (s.batch === 1 ? '一' : s.batch === 2 ? '二' : s.batch) + '批'));
     meta.appendChild(el('span', 'rp-tag', s.garden + ' · ' + s.modern));
     meta.appendChild(el('span', 'rp-tag', s.status));
     meta.appendChild(el('span', 'rp-tag tier', '依据 ' + s.tier + ' 级'));

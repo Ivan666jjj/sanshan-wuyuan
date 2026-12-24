@@ -3,7 +3,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_models as bm
 
-OUT = '/tmp/sswy_render2'
+OUT = os.environ.get('OUT', '/tmp/sswy_render2')
 os.makedirs(OUT, exist_ok=True)
 ENGINE = os.environ.get('RENDER_ENGINE', 'CYCLES')
 ONLY = os.environ.get('ONLY', '')
@@ -13,6 +13,10 @@ SCENES = [
     ('yufengta', bm.build_yufengta, 1.0),
     ('xiangshansi', bm.build_xiangshansi, 1.0),
     ('enyousi', bm.build_enyousi, 1.0),
+    ('paiyundian', bm.build_paiyundian, 1.0),
+    ('shiqikongqiao', bm.build_shiqikongqiao, 1.0),
+    ('qinzhengdian', bm.build_qinzhengdian, 1.0),
+    ('enmusi', bm.build_enmusi, 1.0),
 ]
 VIEWS = [('hero', 35, 16, 1.0), ('oblique', -38, 26, 1.0), ('front', 0, 6, 1.02), ('side', 90, 7, 1.02)]
 
@@ -233,7 +237,7 @@ def mesh_bounds():
 
 
 for name, fn, _s in SCENES:
-    if ONLY and not ONLY.startswith(name):
+    if ONLY and name not in [x.strip() for x in ONLY.split(',')]:
         continue
     fn()
     # only use materials of objects above ground
@@ -257,10 +261,8 @@ for name, fn, _s in SCENES:
     tan_v = (sensor_h / 2) / lens
     fit_v = max(extent.x * math.sin(math.radians(35)), extent.y) / 2 / tan_v
     fit_h = max(extent.x, extent.y * math.sin(math.radians(35))) / 2 / tan_h
-    fit = max(fit_v, fit_h, extent.z / 2 / tan_v, extent.z / 2 / tan_h) * 1.06
+    fit = max(fit_v, fit_h, extent.z / 2 / tan_v, extent.z / 2 / tan_h) * 1.14
     for vname, az, el, extra in VIEWS:
-        if ONLY and ONLY != f'{name}:{vname}':
-            continue
         azr = math.radians(az); elr = math.radians(el)
         d = fit * extra + extent.z * 0.12
         pos = Vector((center.x + d * math.cos(elr) * math.sin(azr),

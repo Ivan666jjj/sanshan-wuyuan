@@ -320,16 +320,41 @@ def build_foxiangge():
 
 def build_paiyundian():
     clear()
-    top = hall('paiyundian', 26, 13, 12, COL['glaze'], COL['red'], {'base_h': 2.4, 'double': True, 'steps': True})
-    # side halls flanking
-    for sx in (-19, 19):
+    # 大石台基 + 石栏（1890 照片：排云殿踞高台，重檐黄琉璃，左右配殿）
+    TW, TD, TH = 46, 26, 2.2
+    add_box((TW, TD, TH), (0, 0, TH / 2), mat('stone', COL['stone']), bevel=0.15)
+    add_box((TW + 1.2, TD + 1.2, 0.3), (0, 0, 0.15), mat('stone2', COL['stone2']))
+    hx, hy = TW / 2 - 0.6, TD / 2 - 0.6
+    zt = TH
+    mw = mat('white', COL['white'])
+    add_rail_line(-hx, hy, hx, hy, zt, 1.1, mw)
+    add_rail_line(-hx, -hy, -hx, hy, zt, 1.1, mw)
+    add_rail_line(hx, -hy, hx, hy, zt, 1.1, mw)
+    add_rail_line(-hx, -hy, -4.6, -hy, zt, 1.1, mw)
+    add_rail_line(4.6, -hy, hx, -hy, zt, 1.1, mw)
+    add_stairs_front(8.4, 7, 0.315, 0.56, -TD / 2 - 7 * 0.56, 0.0, mat('stone2', COL['stone2']))
+
+    def place(w, d, h, dx, dy, dz, opts, roof_hex=None, wall_hex=None):
         before = set(o.name for o in bpy.context.scene.objects)
-        hall('side', 10, 7, 6.5, COL['glaze'], COL['red'], {'base_h': 1.2, 'steps': False})
+        hall('h', w, d, h, roof_hex or COL['glaze'], wall_hex or COL['red'], opts)
         for o in bpy.context.scene.objects:
             if o.name not in before:
-                o.location.x += sx
-                o.location.y += 1.5
+                o.location.x += dx; o.location.y += dy; o.location.z += dz
+
+    place(24, 12, 11.5, 0, 0.5, TH, {'base_h': 1.4, 'steps': True, 'double': True})
+    # 东西配殿
+    place(8.5, 11, 6.0, -18.5, 1.0, TH, {'base_h': 0.8, 'steps': False})
+    place(8.5, 11, 6.0, 18.5, 1.0, TH, {'base_h': 0.8, 'steps': False})
+    # 连接游廊（低矮廊庑 + 灰瓦顶）
+    for sx in (-14.2, 14.2):
+        add_box((3.2, 3.0, 3.0), (sx, 1.5, TH + 1.5), mat('red', COL['red']))
+        add_curved_roof(4.0, 3.6, 0.9, TH + 3.0, mat('tile', COL['tile']), lift=0.35, ridge_ratio=0.5, cx=sx, cy=1.5)
+    # 殿前铜香炉/石灯（示意）
+    for sx in (-7.0, 7.0):
+        add_cyl(0.55, 1.1, (sx, -8.0, TH + 0.55), mat('dark', COL['dark']), vertices=8, r2=0.45)
+        add_cyl(0.28, 0.9, (sx, -8.0, TH + 1.55), mat('gold', COL['gold'], rough=0.45, metal=0.5), vertices=8, r2=0.3)
     finish('paiyundian')
+
 
 def build_yufengta():
     clear()
@@ -373,11 +398,40 @@ def build_yufengta():
 
 def build_qinzhengdian():
     clear()
-    hall('qinzhengdian', 24, 12, 11, COL['tile'], COL['red'], {'base_h': 1.8, 'steps': True})
-    # side walls
-    for sx in (-15, 15):
-        add_box((0.6, 9, 3.4), (sx, 0, 1.7), mat('wall', COL['wall']))
+    # 台基与石栏
+    TW, TD, TH = 38, 20, 1.5
+    add_box((TW, TD, TH), (0, 0, TH / 2), mat('stone', COL['stone']), bevel=0.12)
+    add_box((TW + 1.1, TD + 1.1, 0.26), (0, 0, 0.13), mat('stone2', COL['stone2']))
+    hx, hy = TW / 2 - 0.6, TD / 2 - 0.6
+    zt = TH
+    mw = mat('white', COL['white'])
+    add_rail_line(-hx, hy, hx, hy, zt, 1.0, mw)
+    add_rail_line(-hx, -hy, -hx, hy, zt, 1.0, mw)
+    add_rail_line(hx, -hy, hx, hy, zt, 1.0, mw)
+    add_rail_line(-hx, -hy, -3.8, -hy, zt, 1.0, mw)
+    add_rail_line(3.8, -hy, hx, -hy, zt, 1.0, mw)
+    add_stairs_front(7.2, 5, 0.3, 0.58, -TD / 2 - 5 * 0.58, 0.0, mat('stone2', COL['stone2']))
+
+    def place(w, d, h, dx, dy, dz, opts):
+        before = set(o.name for o in bpy.context.scene.objects)
+        hall('h', w, d, h, COL['tile'], COL['red'], opts)
+        for o in bpy.context.scene.objects:
+            if o.name not in before:
+                o.location.x += dx; o.location.y += dy; o.location.z += dz
+
+    # 勤政殿：单檐歇山，五开间（示意）
+    place(21, 10.5, 9.2, 0, 0.6, TH, {'base_h': 1.0, 'steps': True})
+    # 东西配殿
+    place(7.4, 11.5, 5.4, -15.0, 0.8, TH, {'base_h': 0.8, 'steps': False})
+    place(7.4, 11.5, 5.4, 15.0, 0.8, TH, {'base_h': 0.8, 'steps': False})
+    # 殿前松柏与铜鼎
+    mt = mat('trunk', COL['wood']); ml = mat('pine', COL['green'])
+    for (px, py, sc) in [(-11.5, -6.8, 1.05), (11.5, -6.8, 0.95), (-13.5, 7.4, 1.0), (13.5, 7.4, 1.1)]:
+        add_pine(px, py, TH, sc, mt, ml)
+    add_cyl(0.6, 1.0, (0, -7.2, TH + 0.5), mat('dark', COL['dark']), vertices=8, r2=0.5)
+    add_cyl(0.3, 0.9, (0, -7.2, TH + 1.45), mat('gold', COL['gold'], rough=0.45, metal=0.5), vertices=8, r2=0.32)
     finish('qinzhengdian')
+
 
 def build_xiangshansi():
     clear()
@@ -475,35 +529,55 @@ def build_shanchumen():
 def build_shiqikongqiao():
     clear()
     L = 150.0
-    W = 8.0
-    # deck (slightly arched via 5 segments)
-    seg = 5
-    for i in range(seg):
-        x = -L/2 + (i+0.5)*L/seg
-        angle = (i - (seg-1)/2) * 0.012
-        add_box((L/seg + 0.2, W, 1.1), (x, 0, 5.2 - abs(i-(seg-1)/2)*0.25), mat('stone', COL['stone']), rot=(0, angle, 0))
-    # piers + arches: 17 spans -> 18 piers
-    spans = 17
-    span_w = L / spans
-    for i in range(spans + 1):
-        x = -L/2 + i*span_w
-        add_box((span_w*0.34, W*0.95, 4.4), (x, 0, 2.4), mat('stone2', COL['stone2']))
-    # arch rings (half cylinders between piers)
-    for i in range(spans):
-        x = -L/2 + (i+0.5)*span_w
-        # dark opening panel + arch shape
-        add_box((span_w*0.58, 0.3, 3.0), (x, -W*0.47, 2.3), mat('dark', COL['dark']))
-        add_box((span_w*0.58, 0.3, 3.0), (x,  W*0.47, 2.3), mat('dark', COL['dark']))
-        add_cyl(span_w*0.36, W*0.98, (x, 0, 4.1), mat('stone2', COL['stone2']), vertices=16, rot=(math.pi/2, 0, 0))
-        add_cyl(span_w*0.30, W*1.02, (x, 0, 4.1), mat('dark', COL['dark']), vertices=16, rot=(math.pi/2, 0, 0))
-    # balustrade posts & rails
-    for i in range(spans*2 + 1):
-        x = -L/2 + i*(L/(spans*2))
-        for y in (-W*0.48, W*0.48):
-            add_box((0.55, 0.55, 1.4), (x, y, 6.3), mat('white', COL['white']))
-    for y in (-W*0.48, W*0.48):
-        add_box((L, 0.28, 0.32), (0, y, 6.6), mat('white', COL['white']))
+    W = 9.0
+    n_seg = 15
+    span = L / 17.0
+    deck = mat('stone', COL['stone'])
+    stone2 = mat('stone2', COL['stone2'])
+    white = mat('white', COL['white'])
+    dark = mat('dark', COL['dark'])
+
+    def zdeck(x):
+        return 5.4 + 1.5 * math.cos(math.pi * x / L)
+
+    # 桥面（分段隆起）
+    for i in range(n_seg):
+        x0 = -L / 2 + i * L / n_seg
+        x1 = x0 + L / n_seg
+        xm = (x0 + x1) / 2
+        ang = -math.atan2(zdeck(x1) - zdeck(x0), x1 - x0)
+        add_box((L / n_seg + 0.18, W, 0.9), (xm, 0, zdeck(xm)), deck, rot=(0, ang, 0))
+    # 桥墩与 17 孔（中央孔最大）
+    for i in range(18):
+        x = -L / 2 + i * span
+        top = zdeck(x) - 0.38
+        add_box((2.3, W - 0.4, top + 0.6), (x, 0, (top - 0.6) / 2), stone2)
+    for i in range(17):
+        xc = -L / 2 + (i + 0.5) * span
+        zbot = zdeck(xc) - 0.38
+        r = 4.2 - 0.27 * abs(i - 8)
+        zc = zbot - r
+        add_cyl(r + 0.55, W + 0.25, (xc, 0, zc), stone2, vertices=20, rot=(math.pi / 2, 0, 0))
+        add_cyl(r, W + 0.6, (xc, 0, zc), dark, vertices=20, rot=(math.pi / 2, 0, 0))
+    # 望柱与栏板（随桥面起伏）
+    xs = [-L / 2 + k * (L / 30) for k in range(31)]
+    for y in (-W / 2 + 0.28, W / 2 - 0.28):
+        for k, x in enumerate(xs):
+            z = zdeck(x) + 0.45
+            add_box((0.52, 0.52, 1.35), (x, y, z + 0.675), white)
+            add_box((0.66, 0.66, 0.18), (x, y, z + 1.44), white)
+            if k < len(xs) - 1:
+                x2 = xs[k + 1]
+                ang = -math.atan2(zdeck(x2) - zdeck(x), x2 - x)
+                xm = (x + x2) / 2
+                add_box((x2 - x - 0.3, 0.26, 0.36), (xm, y, zdeck(xm) + 0.45 + 0.98), white, rot=(0, ang, 0))
+    # 桥头抱鼓石与引桥
+    for sx in (-1, 1):
+        add_box((5.0, W + 1.6, 1.0), (sx * (L / 2 + 2.2), 0, zdeck(L / 2) - 0.1), stone2)
+        for y in (-W / 2 + 0.28, W / 2 - 0.28):
+            add_box((0.9, 0.9, 2.0), (sx * (L / 2 + 0.3), y, zdeck(L / 2) + 0.55), white)
     finish('shiqikongqiao')
+
 
 def build_enyousi():
     clear()
@@ -551,6 +625,46 @@ def build_enyousi():
     for sx in (-1, 1):
         add_box((1.6, 5.2, 5.2), (sx * 7.3, 0, 0.9 + 2.6), mat('red2', COL['red2']))
     finish('enyousi')
+
+
+def build_enmusi():
+    clear()
+    add_box((16.5, 8.2, 0.9), (0, 0, 0.45), mat('stone', COL['stone']), bevel=0.08)
+    add_stairs_front(5.4, 4, 0.22, 0.6, -4.5 - 4 * 0.6, 0.0, mat('stone2', COL['stone2']))
+    arch_r = 2.05
+    arch_z = 0.9 + 2.75
+
+    def cut_arch(obj, y_off=0.0, depth=12.0):
+        c1 = add_cyl(arch_r, depth, (0, y_off, arch_z), mat('dark', COL['dark']), vertices=28, rot=(math.pi / 2, 0, 0))
+        b1 = obj.modifiers.new('CutC', 'BOOLEAN'); b1.operation = 'DIFFERENCE'; b1.object = c1
+        bpy.context.view_layer.objects.active = obj
+        try: bpy.ops.object.modifier_apply(modifier=b1.name)
+        except Exception: pass
+        bpy.data.objects.remove(c1, do_unlink=True)
+        c2 = add_box((arch_r * 2, depth, arch_z - 0.85), (0, y_off, (arch_z + 0.85) / 2), mat('dark', COL['dark']))
+        b2 = obj.modifiers.new('CutB', 'BOOLEAN'); b2.operation = 'DIFFERENCE'; b2.object = c2
+        bpy.context.view_layer.objects.active = obj
+        try: bpy.ops.object.modifier_apply(modifier=b2.name)
+        except Exception: pass
+        bpy.data.objects.remove(c2, do_unlink=True)
+
+    w = add_box((14.2, 5.2, 7.3), (0, 0, 0.9 + 3.65), mat('red', COL['red']))
+    cut_arch(w, 0.0, 12.0)
+    add_box((4.4, 0.3, 5.5), (0, 0.95, 0.9 + 2.75), mat('wood', COL['wood']))
+    frame = add_box((5.8, 0.55, 5.3), (0, -2.72, 0.9 + 2.6), mat('white', COL['white']))
+    cut_arch(frame, -2.72, 2.5)
+    add_box((4.5, 0.28, 1.75), (0, -2.66, 0.9 + 6.9), mat('glaze2', COL['glaze2']))
+    add_box((3.9, 0.36, 1.35), (0, -2.78, 0.9 + 6.9), mat('stone', COL['white']))
+    add_box((14.9, 5.8, 0.6), (0, 0, 0.9 + 7.3 + 0.3), mat('glaze2', COL['glaze2']))
+    add_curved_roof(15.9, 7.7, 3.7, 0.9 + 7.3 + 0.6, mat('glaze', COL['glaze']), lift=0.64)
+    zr = 0.9 + 7.3 + 0.6 + 3.7
+    for sx in (-1, 1):
+        add_box((0.52, 0.58, 1.1), (sx * 3.6, 0, zr + 0.55), mat('glaze2', COL['glaze2']))
+    for ix in range(-2, 3):
+        add_box((0.3, 0.44, 0.44), (ix * 1.2, 0, zr + 0.25), mat('glaze2', COL['glaze2']))
+    for sx in (-1, 1):
+        add_box((1.7, 5.4, 5.3), (sx * 7.7, 0, 0.9 + 2.65), mat('red2', COL['red2']))
+    finish('enmusi')
 
 
 def build_donggongmen():
@@ -605,6 +719,7 @@ def finish(name):
 BUILDERS = [
     ('foxiangge', build_foxiangge),
     ('enyousi', build_enyousi),
+    ('enmusi', build_enmusi),
     ('paiyundian', build_paiyundian),
     ('yufengta', build_yufengta),
     ('qinzhengdian', build_qinzhengdian),

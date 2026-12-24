@@ -4,8 +4,9 @@
  */
 window.SSWY_RESTORE = {
   updatedAt: '2026-12-25',
-  title: '小批量复原 · 第一批',
-  intro: '第一批 4 景：清漪园佛香阁、静明园玉峰塔、静宜园香山寺、畅春园恩佑寺山门。流程与圆明园站一致：先考据（公开馆藏影像 + 文献）并记录依据层级，再以 Blender 建模、Cycles 定机位渲染四视图，并标注热点与来源；随后以自建三维模型渲染为基准，用千问生图模型（qwen-image-3.0-pro 图生图）生成写实复原图。非考古测绘，三维体量与 AI 复原图均为示意复原。',
+  batches: [{ n: 1, label: '第一批 · 四园各一景' }, { n: 2, label: '第二批 · 清漪园 / 静宜园 / 畅春园' }],
+  title: '小批量复原 · 第一、二批',
+  intro: '已出两批共 8 景。第一批：清漪园佛香阁、静明园玉峰塔、静宜园香山寺、畅春园恩佑寺山门；第二批：清漪园排云殿、十七孔桥，静宜园勤政殿，畅春园恩慕寺山门。流程与圆明园站一致：先考据（公开馆藏影像 + 文献）并记录依据层级，再以 Blender 建模、Cycles 定机位渲染四视图，并标注热点与来源；随后以自建三维模型渲染为基准，用千问生图模型（qwen-image-3.0-pro 图生图）生成写实复原图。非考古测绘，三维体量与 AI 复原图均为示意复原。',
   tiers: [
     { k: 'A', name: '原始图档 / 实测 / 现存实物', note: '样式雷图档、实测图、现存建筑与遗址实测' },
     { k: 'B', name: '同时期影像 + 文献', note: '19 世纪末—20 世纪初照片、地方志与论文互证' },
@@ -14,6 +15,7 @@ window.SSWY_RESTORE = {
   licenseNote: '三维模型、Cycles 渲染与 AI 复原图：CC BY-SA 4.0（三山五园数字复原计划）；AI 复原图由 qwen-image-3.0-pro 以自建 3D 渲染为参考生成，已加 AI 生成标识说明，不是考古测绘或历史照片。参考照片版权归原作者，链接到 Wikimedia Commons 原页面，遵循各自许可（Public domain / CC0 / CC BY / CC BY-SA）；参考原图仅存于项目研究档案，不随站点再分发。',
   scenes: [
     {
+      batch: 1,
       id: 'foxiangge', name: '佛香阁', en: 'Tower of Buddhist Incense', garden: '清漪园', gardenId: 'qingyiyuan', modern: '今颐和园 · 万寿山前山',
       status: '现存（光绪重建）', tier: 'B',
       hero: '../assets/restore/renders-c2/foxiangge-hero.webp',
@@ -44,6 +46,7 @@ window.SSWY_RESTORE = {
       ]
     },
     {
+      batch: 1,
       id: 'yufengta', name: '玉峰塔', en: 'Yufeng Pagoda', garden: '静明园', gardenId: 'jingmingyuan', modern: '今玉泉山（不对外开放）',
       status: '现存', tier: 'B',
       hero: '../assets/restore/renders-c2/yufengta-hero.webp',
@@ -72,6 +75,7 @@ window.SSWY_RESTORE = {
       ]
     },
     {
+      batch: 1,
       id: 'xiangshansi', name: '香山寺', en: 'Xiangshan Temple', garden: '静宜园', gardenId: 'jingyiyuan', modern: '今香山公园',
       status: '现存（2017 年复建开放）', tier: 'C',
       hero: '../assets/restore/renders-c2/xiangshansi-hero.webp',
@@ -101,6 +105,7 @@ window.SSWY_RESTORE = {
       ]
     },
     {
+      batch: 1,
       id: 'enyousi', name: '恩佑寺山门', en: 'Enyou Temple Gate', garden: '畅春园', gardenId: 'changchunyuan', modern: '今北京大学西侧（现存）',
       status: '现存（2021 年公布为北京市文物保护单位）', tier: 'A',
       hero: '../assets/restore/renders-c2/enyousi-hero.webp',
@@ -127,6 +132,120 @@ window.SSWY_RESTORE = {
         { n: '券门与石券脸', p: [0, 3.4, 5.6], d: '圆拱接直边的一开间券门，汉白玉石券脸。' },
         { n: '红墙与翼墙', p: [5.5, 4, 4.5], d: '红墙墙身与两侧翼墙。' },
         { n: '石台基与踏跺', p: [0, 0.8, 5.4], d: '石台基、四级踏跺。' }
+      ]
+    }
+    ,
+    {
+      batch: 2, id: 'paiyundian', name: '排云殿', en: 'Hall of Dispelling Clouds', garden: '清漪园', gardenId: 'qingyiyuan', modern: '今颐和园 · 万寿山前山',
+      status: '现存（光绪重建）', tier: 'B',
+      hero: '../assets/restore/renders-c2/paiyundian-hero.webp',
+      render: '../assets/restore/ai/paiyundian.webp',
+      renderThumb: '../assets/restore/ai/paiyundian-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/paiyundian-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/paiyundian-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/paiyundian-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/paiyundian-side.webp' }
+      ],
+      model: '../map3d/models/paiyundian.glb',
+      dims: '重檐歇山黄琉璃大殿，面阔约 24 米（示意），坐落在万寿山前山石台基上，与佛香阁、大报恩延寿寺共一线中轴。',
+      note: '依 1890 年 Photoglob 照片、约 1900 年旧照与 2014 年现状照片：重檐黄琉璃大殿居中，汉白玉石台基、石栏与正面宽阶，东西黄琉璃顶配殿与连接游廊，殿前铜香炉。',
+      sources: [
+        { t: 'Peking. Summerpalace, Mainbuildings（1890，含排云殿前景）', a: 'Photoglob Co.', l: 'Public domain', u: 'https://commons.wikimedia.org/wiki/File:Peking._Summerpalace,_Mainbuildings_LCCN2017658053.jpg' },
+        { t: 'Summer Palace ca 1900（约 1900 旧照）', a: '佚名', l: 'Public domain', u: 'https://commons.wikimedia.org/wiki/File:Summer_Palace_ca_1900.jpg' },
+        { t: 'Paiyun Dian (Hall of Dispelling Clouds)（2014 现状）', a: 'Hermann Luyken', l: 'CC0', u: 'https://commons.wikimedia.org/wiki/File:2014.08.27.134552_Paiyun_Dian_(Hall_of_Dispelling_Clouds)_Summer_Palace_Beijing.jpg' },
+        { t: '《佛香阁排云殿营缮…》', a: '（文献）', l: '《中国园林》2005 年第 7 期', u: '' }
+      ],
+      hotspots: [
+        { n: '重檐歇山屋顶', p: [0, 16.2, 0], d: '黄琉璃重檐歇山顶，正脊吻兽与翘角。' },
+        { n: '排云殿身', p: [0, 10.5, 0], d: '朱红柱枋、隔扇门窗，面阔五开间（示意）。' },
+        { n: '石台基与石栏', p: [0, 4.0, 10.5], d: '汉白玉大台基，台顶石栏，正面宽阶上达。' },
+        { n: '正面踏跺', p: [0, 1.5, 14.5], d: '中轴宽阶，连接排云门方向。' },
+        { n: '东西配殿与游廊', p: [18.5, 7.0, 4.0], d: '两侧黄琉璃配殿与低矮游廊围合。' }
+      ]
+    },
+    {
+      batch: 2, id: 'shiqikongqiao', name: '十七孔桥', en: 'Seventeen-Arch Bridge', garden: '清漪园', gardenId: 'qingyiyuan', modern: '今颐和园 · 昆明湖',
+      status: '现存', tier: 'B',
+      hero: '../assets/restore/renders-c2/shiqikongqiao-hero.webp',
+      render: '../assets/restore/ai/shiqikongqiao.webp',
+      renderThumb: '../assets/restore/ai/shiqikongqiao-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/shiqikongqiao-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/shiqikongqiao-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/shiqikongqiao-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/shiqikongqiao-side.webp' }
+      ],
+      model: '../map3d/models/shiqikongqiao.glb',
+      dims: '石拱桥长约 150 米、宽约 8 米，连昆明湖东堤与南湖岛，因十七孔得名；中央一孔最大。',
+      note: '依 1890 年 Photoglob 着色照片与 2014 年现状照片：十七孔自两端向中央渐大，桥面微隆，汉白玉望柱栏板，桥头抱鼓石与引桥；桥孔水中倒影为 AI 复原补充。',
+      sources: [
+        { t: 'Peking. Summerpalace, 17-Arches Bridge（1890）', a: 'Photoglob Co.', l: 'Public domain', u: 'https://commons.wikimedia.org/wiki/File:Peking._Summerpalace,_17-Arches_Bridge_LCCN2017658058.jpg' },
+        { t: 'Kunming Hu 17-Arch Bridge（2014 现状）', a: 'Hermann Luyken', l: 'CC0', u: 'https://commons.wikimedia.org/wiki/File:2014.08.27.131641_Kunming_Hu_17-Arch_Bridge_Foxiang_Ge_Summer_Palace_Beijing.jpg' },
+        { t: '《颐和园》公开测绘资料', a: '—', l: '公开资料 / OSM', u: '' }
+      ],
+      hotspots: [
+        { n: '中央桥孔', p: [0, 5.5, 0], d: '十七孔中最大的一孔，位于桥身正中。' },
+        { n: '桥面与桥身', p: [0, 8.0, 0], d: '桥面微微隆起，150 米长石拱桥横跨湖面。' },
+        { n: '汉白玉望柱栏板', p: [0, 10.0, 4.4], d: '两侧望柱与栏板随桥面起伏。' },
+        { n: '桥头与抱鼓石', p: [72, 6.5, 0], d: '桥头引桥与抱鼓石、望柱。' },
+        { n: '桥墩与分水尖', p: [44, 3.0, 0], d: '十八座石墩承托十七孔。' }
+      ]
+    },
+    {
+      batch: 2, id: 'qinzhengdian', name: '勤政殿', en: 'Qinzheng Hall', garden: '静宜园', gardenId: 'jingyiyuan', modern: '今香山公园',
+      status: '现存（2002—2003 年原址复建）', tier: 'C',
+      hero: '../assets/restore/renders-c2/qinzhengdian-hero.webp',
+      render: '../assets/restore/ai/qinzhengdian.webp',
+      renderThumb: '../assets/restore/ai/qinzhengdian-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/qinzhengdian-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/qinzhengdian-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/qinzhengdian-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/qinzhengdian-side.webp' }
+      ],
+      model: '../map3d/models/qinzhengdian.glb',
+      dims: '静宜园二十八景之首，乾隆驻跸听政正殿；2002—2003 年原址复建，单檐歇山灰绿瓦。',
+      note: '依 2009、2021 年现状照片与文献示意：单檐歇山灰绿瓦大殿居中，朱红柱枋与木格门窗，汉白玉石台基、石栏与踏跺，东西配殿围合，院中古松侧柏与铜鼎。属复建后形制示意（C 级）。',
+      sources: [
+        { t: '香山勤政殿（2009 现状）', a: 'Charlie fong', l: 'Public domain', u: 'https://commons.wikimedia.org/wiki/File:香山勤政殿.jpg' },
+        { t: '20210504 勤政殿（2021 现状）', a: 'Yumeto', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:20210504_ᡩᠠᠰᠠᠨ_ᡳ_ᡴᡳᠴᡝᡵᡝ_ᡩᡳᠶᠠᠨ_勤政殿.jpg' },
+        { t: '《宜静原同明静理，此山近接彼山青——清代皇家园林静宜园、静明园研究》', a: '殷亮', l: '天津大学硕士论文 2006（文献）', u: '' }
+      ],
+      hotspots: [
+        { n: '单檐歇山屋顶', p: [0, 11.8, 0], d: '灰绿瓦歇山顶，正脊与翘角。' },
+        { n: '勤政殿身', p: [0, 8.0, 0], d: '朱红柱枋与木格门窗，面阔五开间（示意）。' },
+        { n: '石台基与石栏', p: [0, 3.0, 8.5], d: '汉白玉石台基、石栏与正面踏跺。' },
+        { n: '东西配殿', p: [15.0, 6.0, 3.5], d: '两侧配殿围合院落。' },
+        { n: '院中松柏铜鼎', p: [0, 2.6, 8.0], d: '殿前铜鼎与古松侧柏。' }
+      ]
+    },
+    {
+      batch: 2, id: 'enmusi', name: '恩慕寺山门', en: 'Enmu Temple Gate', garden: '畅春园', gardenId: 'changchunyuan', modern: '今北京大学西侧（现存）',
+      status: '现存（2021 年公布为北京市文物保护单位）', tier: 'A',
+      hero: '../assets/restore/renders-c2/enmusi-hero.webp',
+      render: '../assets/restore/ai/enmusi.webp',
+      renderThumb: '../assets/restore/ai/enmusi-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/enmusi-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/enmusi-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/enmusi-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/enmusi-side.webp' }
+      ],
+      model: '../map3d/models/enmusi.glb',
+      dims: '单开间山门，面阔约 14 米（含翼墙，示意），红墙、汉白玉雕花券脸、素面石匾、黄琉璃顶。',
+      note: '乾隆四十二年（1777）建，与恩佑寺山门南北相邻；依 2024 年现状照片：单开间券门（圆拱接直边）、汉白玉雕花石券脸、石匾（示意未刻字）、黄琉璃庑殿顶、两侧红墙翼墙。',
+      sources: [
+        { t: 'Gate of former Enmu Temple（2024 现状）', a: 'N509FZ', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:Gate_of_former_Enmu_Temple_(20240722101149).jpg' },
+        { t: 'Gate of former Enyou Temple（2024 相邻参照）', a: 'N509FZ', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:Gate_of_former_Enyou_Temple_(20240722101131).jpg' },
+        { t: '《清代畅春园复原及理法探析》', a: '朱强等', l: '《风景园林》2019 年第 2 期（文献）', u: '' }
+      ],
+      hotspots: [
+        { n: '黄琉璃顶与正脊', p: [0, 11.6, 0], d: '黄琉璃曲面屋顶、正脊与吻兽、脊中饰件（示意）。' },
+        { n: '石匾', p: [0, 9.1, 5.3], d: '券门上方素面石匾（示意，未刻字）。' },
+        { n: '券门与雕花石券脸', p: [0, 3.5, 5.7], d: '一开间券门，汉白玉雕花石券脸。' },
+        { n: '红墙与翼墙', p: [6.0, 4.0, 4.5], d: '红墙墙身与两侧翼墙。' },
+        { n: '石台基与踏跺', p: [0, 0.8, 5.5], d: '石台基、四级踏跺。' }
       ]
     }
   ]

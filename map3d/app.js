@@ -58,9 +58,9 @@ const MODEL_FOR_ID = {
   donggongmen: 'donggongmen', donggongmen_xs: 'donggongmen',
   yufengta: 'yufengta', dongyuemiao: 'temple',
   qinzhengdian: 'qinzhengdian', xiangshansi: 'xiangshansi', jianxinzhai: 'jianxinzhai',
-  jiujingsanshi: 'jiujingsanshi', enmusi: 'shanchumen', enyousi: 'enyousi',
+  jiujingsanshi: 'jiujingsanshi', enmusi: 'enmusi', enyousi: 'enyousi',
 };
-const MODEL_SCALE = { default: 0.24, shiqikongqiao: 0.19, paiyundian: 0.203, xiangshansi: 0.19, donggongmen: 0.215, shanchumen: 0.36, jiujingsanshi: 0.31, qinzhengdian: 0.275, jianxinzhai: 0.335, temple: 0.29, enyousi: 0.34 };
+const MODEL_SCALE = { default: 0.24, shiqikongqiao: 0.18, paiyundian: 0.14, xiangshansi: 0.19, donggongmen: 0.215, shanchumen: 0.36, jiujingsanshi: 0.31, qinzhengdian: 0.2, jianxinzhai: 0.335, temple: 0.29, enyousi: 0.34, enmusi: 0.34 };
 const MODEL_ROT = {};
 const gltfLoader = new GLTFLoader();
 gltfLoader.setMeshoptDecoder(MeshoptDecoder);
