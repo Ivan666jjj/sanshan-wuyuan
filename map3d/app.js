@@ -4,6 +4,7 @@
  */
 import * as THREE from '../demo/growth/vendor/three.module.js';
 import { OrbitControls } from '../demo/growth/vendor/OrbitControls.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
 
 const DATA = window.SSWY_MAP_DATA;
 if (!DATA || !DATA.gardens) {
@@ -37,6 +38,37 @@ const prefersReduced = typeof window.matchMedia === 'function'
   && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const ORDER = ['qingyiyuan', 'jingmingyuan', 'jingyiyuan', 'changchunyuan'];
+const MODEL_FOR_ID = {
+  foxiangge: 'foxiangge', paiyundian: 'paiyundian', shiqikongqiao: 'shiqikongqiao',
+  donggongmen: 'donggongmen', donggongmen_xs: 'donggongmen',
+  yufengta: 'yufengta', dongyuemiao: 'temple',
+  qinzhengdian: 'qinzhengdian', xiangshansi: 'xiangshansi', jianxinzhai: 'jianxinzhai',
+  jiujingsanshi: 'jiujingsanshi', enmusi: 'shanchumen', enyousi: 'shanchumen',
+};
+const MODEL_SCALE = { default: 0.2, shiqikongqiao: 0.16, paiyundian: 0.17, xiangshansi: 0.17, donggongmen: 0.18, shanchumen: 0.3, jiujingsanshi: 0.26, qinzhengdian: 0.23, jianxinzhai: 0.28, temple: 0.24 };
+const MODEL_ROT = {};
+const gltfLoader = new GLTFLoader();
+const modelCache = new Map();
+function loadModel(name) {
+  if (!modelCache.has(name)) {
+    modelCache.set(name, gltfLoader.loadAsync(`./models/${name}.glb`).then((gltf) => gltf.scene).catch((err) => {
+      console.warn('[map3d] model load failed:', name, err);
+      return null;
+    }));
+  }
+  return modelCache.get(name);
+}
+async function preloadModelsFor(g) {
+  const names = new Set();
+  for (const lm of g.landmarks || []) {
+    const n = MODEL_FOR_ID[lm.id];
+    if (n) names.add(n);
+  }
+  const pairs = await Promise.all([...names].map(async (n) => [n, await loadModel(n)]));
+  const map = {};
+  for (const [n, sc] of pairs) if (sc) map[n] = sc;
+  state.models = map;
+}
 const WATER_Y = 0.28;
 const LAND_Y = 0.12;
 
@@ -58,6 +90,9 @@ const state = {
   homeTarget: new THREE.Vector3(),
   raf: 0,
   clock: new THREE.Clock(),
+  models: {},
+  buildToken: 0,
+  sun: null,
 };
 
 /* ---------------- 基础工具 ---------------- */
@@ -274,6 +309,8 @@ function initRenderer() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   stage.appendChild(renderer.domElement);
   return renderer;
 }
@@ -339,6 +376,7 @@ function buildTerrain(g, world) {
   geo.computeVertexNormals();
   const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.98, metalness: 0 }));
   mesh.name = 'terrain';
+  mesh.receiveShadow = true;
   world.add(mesh);
 
   // 远处大地面（避免边缘露底）
@@ -427,6 +465,20 @@ function makeBuilding(lm, g) {
   const x = lm.x, z = lm.z;
   let y = heightAt(g, x, z);
   const waterY = g.waterLevel ?? WATER_Y;
+  const modelName = MODEL_FOR_ID[lm.id];
+  const src = modelName ? state.models[modelName] : null;
+  if (src) {
+    const obj = src.clone(true);
+    obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const s = MODEL_SCALE[modelName] ?? MODEL_SCALE.default;
+    obj.scale.setScalar(s);
+    if (MODEL_ROT[lm.id]) obj.rotation.y = MODEL_ROT[lm.id];
+    const grp = new THREE.Group();
+    grp.add(obj);
+    if (lm.type === 'bridge') y = Math.max(y, waterY + 0.04);
+    grp.position.set(x, y, z);
+    return grp;
+  }
   const grp = new THREE.Group();
   switch (lm.type) {
     case 'pagoda3': {
@@ -539,6 +591,7 @@ function buildTrees(g, world) {
   inst.instanceMatrix.needsUpdate = true;
   if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
   inst.frustumCulled = false;
+  inst.castShadow = true;
   world.add(inst);
 }
 
@@ -654,16 +707,17 @@ function setCameraForGarden(g) {
   const d = ex.maxZ - ex.minZ;
   const wide = stage.clientWidth >= 1024;
   const isXS = g.id === 'jingyiyuan';
-  const shift = wide ? -w * (isXS ? 0.16 : 0.08) : 0;
-  const dist = Math.max(w, d * 1.15) * (isXS ? 0.86 : 0.78);
-  state.center.set(cx + shift, 1.2, cz);
+  const shift = wide ? -w * (isXS ? 0.16 : 0.07) : 0;
+  const distF = isXS ? 0.86 : (g.id === 'qingyiyuan' ? 0.73 : 0.66);
+  const dist = Math.max(w, d * 1.15) * distF;
+  state.center.set(cx + shift, 1.2, cz + (isXS ? d * 0.07 : 0));
   state.homeTarget.copy(state.center);
-  const phi = THREE.MathUtils.degToRad(58);
+  const phi = THREE.MathUtils.degToRad(60);
   const theta = THREE.MathUtils.degToRad(22);
   state.homePos.set(
     state.center.x + dist * Math.sin(phi) * Math.sin(theta),
     state.center.y + dist * Math.cos(phi) + 2.2,
-    cz + dist * Math.sin(phi) * Math.cos(theta),
+    state.center.z + dist * Math.sin(phi) * Math.cos(theta),
   );
   state.camera.position.copy(state.homePos);
   state.controls.target.copy(state.homeTarget);
@@ -674,6 +728,17 @@ function setCameraForGarden(g) {
   state.controls.maxDistance = dist * 2.4;
   state.controls.update();
   state.scene.fog = new THREE.Fog(new THREE.Color('#e7e0cf'), dist * 1.25, dist * 2.9);
+  const sun = state.sun;
+  if (sun) {
+    sun.position.set(cx + w * 0.18, dist * 0.85, cz + d * 0.35);
+    sun.target.position.set(cx, 0.5, cz);
+    sun.target.updateMatrixWorld();
+    const r = Math.max(w, d) * 0.65;
+    const sc = sun.shadow.camera;
+    sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r;
+    sc.near = 10; sc.far = dist * 3.2;
+    sc.updateProjectionMatrix();
+  }
 }
 
 function updatePanel(g) {
@@ -718,9 +783,12 @@ function updatePanel(g) {
   }
 }
 
-function buildGarden(gid) {
+async function buildGarden(gid) {
   const g = DATA.gardens[gid];
   if (!g) return;
+  const token = ++state.buildToken;
+  await preloadModelsFor(g);
+  if (token !== state.buildToken) return;
   state.gid = gid;
   state.g = g;
   clearCard();
@@ -835,11 +903,17 @@ function main() {
   state.scene.background = new THREE.Color('#e7e0cf');
   state.camera = new THREE.PerspectiveCamera(42, stage.clientWidth / Math.max(1, stage.clientHeight), 0.5, 4000);
 
-  const hemi = new THREE.HemisphereLight(0xfff8ea, 0x6b6952, 1.25);
+  const hemi = new THREE.HemisphereLight(0xfff8ea, 0x6b6952, 0.95);
   state.scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff1d6, 1.9);
+  const sun = new THREE.DirectionalLight(0xfff1d6, 2.5);
   sun.position.set(180, 260, 120);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.02;
   state.scene.add(sun);
+  state.scene.add(sun.target);
+  state.sun = sun;
   const fill = new THREE.DirectionalLight(0xcfe0ee, 0.45);
   fill.position.set(-140, 90, -160);
   state.scene.add(fill);
