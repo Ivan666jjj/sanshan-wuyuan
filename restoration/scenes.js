@@ -4,9 +4,9 @@
  */
 window.SSWY_RESTORE = {
   updatedAt: '2026-12-25',
-  batches: [{ n: 1, label: '第一批 · 四园各一景' }, { n: 2, label: '第二批 · 清漪园 / 静宜园 / 畅春园' }, { n: 3, label: '第三批 · 清漪园 / 静宜园 / 静明园 / 畅春园' }],
-  title: '小批量复原 · 第一至三批',
-  intro: '已出三批共 12 景。第一批：清漪园佛香阁、静明园玉峰塔、静宜园香山寺、畅春园恩佑寺山门；第二批：清漪园排云殿、十七孔桥，静宜园勤政殿，畅春园恩慕寺山门；第三批：清漪园东宫门、静宜园见心斋、静明园东岳庙、畅春园九经三事殿。流程与圆明园站一致：先考据（公开馆藏影像 + 文献）并记录依据层级，再以 Blender 建模、Cycles 定机位渲染四视图，并标注热点与来源；随后以自建三维模型渲染为基准，用千问生图模型（qwen-image-3.0-pro 图生图）生成写实复原图。非考古测绘，三维体量与 AI 复原图均为示意复原。',
+  batches: [{ n: 1, label: '第一批 · 四园各一景' }, { n: 2, label: '第二批 · 清漪园 / 静宜园 / 畅春园' }, { n: 3, label: '第三批 · 清漪园 / 静宜园 / 静明园 / 畅春园' }, { n: 4, label: '第四批 · 清漪园 / 静宜园 / 静明园' }, { n: 5, label: '第五批 · 清漪园 / 静明园 / 畅春园' }],
+  title: '小批量复原 · 第一至五批',
+  intro: '已出五批共 20 景：第一批 佛香阁 / 玉峰塔 / 香山寺 / 恩佑寺山门；第二批 排云殿 / 十七孔桥 / 勤政殿 / 恩慕寺山门；第三批 东宫门 / 见心斋 / 东岳庙 / 九经三事殿；第四批 玉带桥 / 知春亭 / 香山公园东宫门 / 玉泉趵突；第五批 长廊（一段）/ 妙高塔 / 西花园 / 景明楼。流程与圆明园站一致：先考据（公开馆藏影像 + 文献）并记录依据层级，再以 Blender 建模、Cycles 定机位渲染四视图，并标注热点与来源；随后以自建三维模型渲染为基准，用千问生图模型（qwen-image-3.0-pro 图生图）生成写实复原图。非考古测绘，三维体量与 AI 复原图均为示意复原。',
   tiers: [
     { k: 'A', name: '原始图档 / 实测 / 现存实物', note: '样式雷图档、实测图、现存建筑与遗址实测' },
     { k: 'B', name: '同时期影像 + 文献', note: '19 世纪末—20 世纪初照片、地方志与论文互证' },
@@ -358,6 +358,226 @@ window.SSWY_RESTORE = {
         { n: '东西配殿', p: [15, 5.2, 4], d: '两厢配殿与院墙围合。' },
         { n: '院墙与松柏', p: [0, 2.2, 15], d: '红墙院落与古松侧柏。' },
         { n: '殿前铜鼎', p: [0, 3.0, 6], d: '石台基前铜鼎。' }
+      ]
+    }
+    ,
+    {
+      batch: 4, id: 'yudaiqiao', name: '玉带桥', en: 'Jade Belt Bridge', garden: '清漪园', gardenId: 'qingyiyuan', modern: '今颐和园 · 西堤',
+      status: '现存（光绪重建）', tier: 'B',
+      hero: '../assets/restore/renders-c2/yudaiqiao-hero.webp',
+      render: '../assets/restore/ai/yudaiqiao.webp',
+      renderThumb: '../assets/restore/ai/yudaiqiao-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/yudaiqiao-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/yudaiqiao-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/yudaiqiao-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/yudaiqiao-side.webp' }
+      ],
+      model: '../map3d/models/yudaiqiao.glb',
+      dims: '西堤六桥之一，单孔高拱汉白玉石桥，桥身高耸如玉带，两侧汉白玉望柱栏板。',
+      note: '依 1879 年赖阿芳照片与 2021 年现状照片：单孔高拱石桥，桥面陡峭起拱，汉白玉雕栏望柱，桥台与水面倒影；属清漪园西堤标志景观。',
+      sources: [
+        { t: 'Jade Belt Bridge（约 1879）', a: 'Lai Afong（赖阿芳）', l: 'Public domain', u: 'https://commons.wikimedia.org/wiki/File:Jade_Belt_Bridge.jpg' },
+        { t: 'Jade Belt Bridge, Summer Palace（2021 现状）', a: '钉钉', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:Jade_Belt_Bridge,_Summer_Palace.jpg' },
+        { t: '《颐和园》公开资料', a: '—', l: '公开资料', u: '' }
+      ],
+      hotspots: [
+        { n: '拱顶桥面', p: [0, 12.0, 0], d: '单孔高拱，桥面在中央隆起如玉带。' },
+        { n: '单孔桥洞', p: [0, 4.0, 0], d: '圆拱桥孔，倒映水面。' },
+        { n: '汉白玉望柱栏板', p: [0, 13.0, 3.5], d: '两侧望柱与栏板随桥面陡升。' },
+        { n: '桥台与引桥', p: [16, 2.0, 0], d: '两端石砌桥台与引桥。' }
+      ]
+    },
+    {
+      batch: 4, id: 'zhichunting', name: '知春亭', en: 'Pavilion of Heralding Spring', garden: '清漪园', gardenId: 'qingyiyuan', modern: '今颐和园 · 昆明湖东岸',
+      status: '现存（光绪重建）', tier: 'B',
+      hero: '../assets/restore/renders-c2/zhichunting-hero.webp',
+      render: '../assets/restore/ai/zhichunting.webp',
+      renderThumb: '../assets/restore/ai/zhichunting-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/zhichunting-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/zhichunting-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/zhichunting-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/zhichunting-side.webp' }
+      ],
+      model: '../map3d/models/zhichunting.glb',
+      dims: '湖中小岛上的重檐四角攒尖方亭，黄琉璃瓦顶与宝顶、朱红柱枋、石台基金栏，石桥连岸。',
+      note: '依 1902 年旧照与 2010 年现状照片：重檐方形攒尖亭立于湖中小岛，岛上叠石与垂柳，石栏环绕，石桥连东岸；为昆明湖东岸标志景点。',
+      sources: [
+        { t: 'Sommerpalast 1902（1902 旧照）', a: 'Lichtdruck M. Glückstadt & Münden', l: 'Public domain', u: 'https://commons.wikimedia.org/wiki/File:Sommerpalast_1902.jpg' },
+        { t: '2010 CHINE (4563543015)（2010 现状）', a: 'Flickr 贡献者', l: 'CC BY 2.0', u: 'https://commons.wikimedia.org/wiki/File:2010_CHINE_(4563543015).jpg' },
+        { t: '《颐和园》公开资料', a: '—', l: '公开资料', u: '' }
+      ],
+      hotspots: [
+        { n: '重檐攒尖亭', p: [0, 11.0, 2], d: '重檐四角攒尖方亭，黄琉璃瓦顶、朱红柱枋。' },
+        { n: '宝顶', p: [0, 14.5, 2], d: '铜鎏金宝顶。' },
+        { n: '亭基与石栏', p: [0, 2.2, 2], d: '石台基与汉白玉石栏。' },
+        { n: '小岛叠石', p: [5, 1.6, 7], d: '湖中小岛与叠石。' },
+        { n: '连岸石桥', p: [-14, 1.5, 0], d: '石桥连接湖东岸。' }
+      ]
+    },
+    {
+      batch: 4, id: 'xiangshangate', name: '香山公园东宫门', en: 'East Gate of Fragrant Hills Park', garden: '静宜园', gardenId: 'jingyiyuan', modern: '今香山公园正门',
+      status: '现存（公园门殿）', tier: 'B',
+      hero: '../assets/restore/renders-c2/xiangshangate-hero.webp',
+      render: '../assets/restore/ai/xiangshangate.webp',
+      renderThumb: '../assets/restore/ai/xiangshangate-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/xiangshangate-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/xiangshangate-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/xiangshangate-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/xiangshangate-side.webp' }
+      ],
+      model: '../map3d/models/xiangshangate.glb',
+      dims: '五开间单檐歇山灰瓦门殿，三明两暗，石台基宽阶，门前石狮一对，背倚香山。',
+      note: '依 2025 年现状照片：五开间单檐歇山灰瓦门殿，三间开门、两端槛墙木格窗，朱红檐柱与彩画额枋，门前石狮一对，红墙翼墙，背后香山苍松；门额题字为示意（不刻字）。',
+      sources: [
+        { t: 'Fragrant Hills Park East Palace Gate（2025 现状）', a: '颐园居', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:Fragrant_Hills_Park_East_Palace_Gate_20251121.jpg' },
+        { t: '《香山公园》公开资料', a: '—', l: '公开资料', u: '' }
+      ],
+      hotspots: [
+        { n: '歇山灰瓦屋顶', p: [0, 8.4, 0], d: '五开间单檐歇山灰瓦顶。' },
+        { n: '三明两暗', p: [0, 5.0, 6.2], d: '中间三间为门洞，两端槛墙木格窗。' },
+        { n: '石狮一对', p: [6.8, 2.5, 7.4], d: '门前石狮立于石座。' },
+        { n: '石台基与踏跺', p: [0, 1.0, 7.3], d: '汉白玉石台基与宽阶。' },
+        { n: '红墙与松柏', p: [10, 4.0, 3.5], d: '两侧红墙翼墙与背后香山松柏。' }
+      ]
+    },
+    {
+      batch: 4, id: 'yuquanbaotu', name: '玉泉趵突', en: 'Jade Spring', garden: '静明园', gardenId: 'jingmingyuan', modern: '玉泉山麓（原构无存）',
+      status: '已毁 · 位置示意', tier: 'C',
+      hero: '../assets/restore/renders-c2/yuquanbaotu-hero.webp',
+      render: '../assets/restore/ai/yuquanbaotu.webp',
+      renderThumb: '../assets/restore/ai/yuquanbaotu-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/yuquanbaotu-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/yuquanbaotu-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/yuquanbaotu-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/yuquanbaotu-side.webp' }
+      ],
+      model: '../map3d/models/yuquanbaotu.glb',
+      dims: '燕京八景之一，乾隆题「天下第一泉」；汉白玉方池、泉眼与碑亭示意。',
+      note: '依文献与玉泉山旧影示意：汉白玉方池石栏，池心泉眼涌水；池北重檐碑亭，内立素面石碑；池畔松柏叠石；位置据文献与湖岸关系示意，属 C 级推断复原。',
+      sources: [
+        { t: '亜細亜大観 02 101「玉泉山」（20 世纪初）', a: '亜細亜大観（黑龙会）', l: 'Public domain', u: 'https://commons.wikimedia.org/wiki/File:亜細亜大観_02_101_%22玉泉山%22.jpg' },
+        { t: 'Jade Spring Hill2020（2020 远景）', a: 'Charlie fong', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:Jade_Spring_Hill2020.jpg' },
+        { t: '《日下旧闻考》相关记载（转引）', a: '—', l: '文献', u: '' }
+      ],
+      hotspots: [
+        { n: '汉白玉方池', p: [0, 1.2, 0.5], d: '方池石栏与池水。' },
+        { n: '泉眼', p: [0, 1.4, 0], d: '池心泉眼涌水（趵突）。' },
+        { n: '碑亭', p: [0, 6.4, -5.0], d: '池北重檐方亭，红柱琉璃瓦。' },
+        { n: '素面石碑', p: [0, 3.0, -5.0], d: '碑亭内石碑（示意，不刻字）。' },
+        { n: '松柏叠石', p: [8, 2.2, 5.0], d: '池畔松柏与叠石。' }
+      ]
+    },
+    {
+      batch: 5, id: 'changlang', name: '长廊（一段）', en: 'Long Corridor (segment)', garden: '清漪园', gardenId: 'qingyiyuan', modern: '今颐和园 · 万寿山前山',
+      status: '现存（光绪重建）', tier: 'B',
+      hero: '../assets/restore/renders-c2/changlang-hero.webp',
+      render: '../assets/restore/ai/changlang.webp',
+      renderThumb: '../assets/restore/ai/changlang-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/changlang-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/changlang-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/changlang-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/changlang-side.webp' }
+      ],
+      model: '../map3d/models/changlang.glb',
+      dims: '长廊东起邀月门、西至石丈亭，共 273 间；本段取 14 间示意：灰瓦卷棚顶、彩画额枋、朱红柱枋与坐凳栏杆。',
+      note: '依 2021 年现状照片与公开资料：廊柱成排、彩画额枋（绿蓝金）、灰瓦卷棚廊顶、临湖石基与坐凳栏杆；本模型仅取一段示意，整体长廊需按 273 间延续。',
+      sources: [
+        { t: 'Long Corridor, Summer Palace（2021 现状）', a: '钉钉', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:Long_Corridor,_Summer_Palace.jpg' },
+        { t: '《颐和园》公开资料', a: '—', l: '公开资料', u: '' }
+      ],
+      hotspots: [
+        { n: '彩画额枋', p: [0, 5.2, 3.4], d: '绿蓝金彩画额枋与金饰。' },
+        { n: '朱红廊柱', p: [0, 3.0, 2.4], d: '成排朱红廊柱（14 间）。' },
+        { n: '坐凳栏杆', p: [0, 1.2, 2.4], d: '临湖坐凳栏杆。' },
+        { n: '灰瓦卷棚顶', p: [0, 7.0, 0], d: '灰瓦卷棚廊顶。' },
+        { n: '廊端垂柳', p: [31, 3.0, 2.0], d: '廊端湖岸垂柳。' }
+      ]
+    },
+    {
+      batch: 5, id: 'miaogaota', name: '妙高塔', en: 'Miaogao Pagoda', garden: '静明园', gardenId: 'jingmingyuan', modern: '玉泉山（不对外开放）',
+      status: '现存', tier: 'B',
+      hero: '../assets/restore/renders-c2/miaogaota-hero.webp',
+      render: '../assets/restore/ai/miaogaota.webp',
+      renderThumb: '../assets/restore/ai/miaogaota-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/miaogaota-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/miaogaota-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/miaogaota-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/miaogaota-side.webp' }
+      ],
+      model: '../map3d/models/miaogaota.glb',
+      dims: '金刚宝座塔：方形高台座（四面券龛）上立五塔（中央一塔、四角四塔），玉泉山北麓。',
+      note: '依 1904–1910 年拉里贝照片与 2020 年远景照片：方形高台座、四面券龛，座上五座小塔，中央最高、四角四座；塔刹金色。属依据同时期影像与现存塔形的示意复原。',
+      sources: [
+        { t: 'Miaogao Pagoda & Jade Spring Hill（1904–1910）', a: 'Firmin Laribe（菲尔曼·拉里贝）', l: 'Public domain', u: 'https://commons.wikimedia.org/wiki/File:Miaogao_Pagoda_%26_Jade_Spring_Hill_1900.jpg' },
+        { t: 'Jade Spring Hill2020（2020 远景）', a: 'Charlie fong', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:Jade_Spring_Hill2020.jpg' },
+        { t: '《解读光绪重修静明园工程》', a: '杨菁、王其亨', l: '《中国园林》2012 年第 11 期（文献）', u: '' }
+      ],
+      hotspots: [
+        { n: '金刚宝座', p: [0, 5.0, 6.2], d: '方形高台座，收分两层。' },
+        { n: '券龛', p: [0, 4.2, 5.2], d: '四面券龛（暗）。' },
+        { n: '中央主塔', p: [0, 17.0, 0], d: '座上中央主塔，四层出檐。' },
+        { n: '四角小塔', p: [5.5, 14.0, 5.5], d: '四角四座小塔，各两层。' },
+        { n: '塔刹', p: [0, 21.6, 0], d: '金色塔刹。' }
+      ]
+    },
+    {
+      batch: 5, id: 'xihuayuan', name: '西花园', en: 'West Garden of Changchun Yuan', garden: '畅春园', gardenId: 'changchunyuan', modern: '今海淀公园一带',
+      status: '已毁 · 今海淀公园', tier: 'C',
+      hero: '../assets/restore/renders-c2/xihuayuan-hero.webp',
+      render: '../assets/restore/ai/xihuayuan.webp',
+      renderThumb: '../assets/restore/ai/xihuayuan-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/xihuayuan-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/xihuayuan-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/xihuayuan-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/xihuayuan-side.webp' }
+      ],
+      model: '../map3d/models/xihuayuan.glb',
+      dims: '畅春园附属园林，今海淀公园一带；湖池、水榭、曲桥与柳岸示意。',
+      note: '依《畅春园西花园布局新探》《清代西花园盛期历史风貌考证》等文献与清代三山五园位置图示意：湖池居中，北岸临湖水榭，曲桥跨水，岸柳松柏与叠石；属 C 级示意，非原构实测。',
+      sources: [
+        { t: '《畅春园西花园布局新探》', a: '鲍润生', l: '《中国园林》2024 年第 7 期（文献）', u: '' },
+        { t: '《清代西花园盛期历史风貌考证》', a: '王子龙等', l: '《北京农学院学报》2026 年第 2 期（文献）', u: '' },
+        { t: 'Qing dynasty imperial gardens in Peking（清代三山五园位置图）', a: 'kallgan', l: 'CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:Qing_dynasty_imperial_gardens_in_Peking.jpg' }
+      ],
+      hotspots: [
+        { n: '湖池', p: [0, 0.6, 0], d: '西花园中心水面。' },
+        { n: '临湖水榭', p: [0, 5.0, 9.0], d: '北岸临湖方亭水榭（红柱灰瓦）。' },
+        { n: '曲桥', p: [0, 1.2, 2.0], d: '跨水曲桥（红栏杆白桥面）。' },
+        { n: '柳岸松柏', p: [12, 3.0, 8.0], d: '岸柳、松柏与叠石。' }
+      ]
+    },
+    {
+      batch: 5, id: 'jingminglou', name: '景明楼', en: 'Pavilion of Bright Scenery', garden: '清漪园', gardenId: 'qingyiyuan', modern: '今颐和园 · 西堤',
+      status: '现存（现代重建）', tier: 'C',
+      hero: '../assets/restore/renders-c2/jingminglou-hero.webp',
+      render: '../assets/restore/ai/jingminglou.webp',
+      renderThumb: '../assets/restore/ai/jingminglou-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/jingminglou-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/jingminglou-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/jingminglou-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/jingminglou-side.webp' }
+      ],
+      model: '../map3d/models/jingminglou.glb',
+      dims: '西堤景明楼：清乾隆时仿岳阳楼建，1860 毁，1990 年代于西堤重建（两层临湖楼阁示意）。',
+      note: '依 2006 年现状照片与公开资料示意：两层楼阁临湖而立，灰瓦重檐、朱红柱枋、石台基石栏，两侧垂柳；属现代重建参照（C 级），非乾隆原构。',
+      sources: [
+        { t: 'Pavilion of Bright Scenery（2006 现状）', a: 'Wikimedia Commons 贡献者', l: 'CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:Pavilion_of_Bright_Scenery_2006.jpg' },
+        { t: '《颐和园》公开资料', a: '—', l: '公开资料', u: '' }
+      ],
+      hotspots: [
+        { n: '重檐楼阁', p: [0, 9.0, 0], d: '两层临湖楼阁，灰瓦重檐。' },
+        { n: '上层楼身', p: [0, 7.0, 0], d: '上层三开间楼身。' },
+        { n: '石台基石栏', p: [0, 1.5, 6.0], d: '石台基与汉白玉石栏。' },
+        { n: '临湖石栏', p: [0, 0.8, 7.5], d: '临湖石栏与湖面。' },
+        { n: '柳岸', p: [10, 3.0, 4.0], d: '西堤垂柳。' }
       ]
     }
   ]

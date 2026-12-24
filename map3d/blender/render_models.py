@@ -21,6 +21,14 @@ SCENES = [
     ('jianxinzhai', bm.build_jianxinzhai, 1.0),
     ('temple', bm.build_temple, 1.0),
     ('jiujingsanshi', bm.build_jiujingsanshi, 1.0),
+    ('yudaiqiao', bm.build_yudaiqiao, 1.0),
+    ('zhichunting', bm.build_zhichunting, 1.0),
+    ('xiangshangate', bm.build_xiangshangate, 1.0),
+    ('yuquanbaotu', bm.build_yuquanbaotu, 1.0),
+    ('changlang', bm.build_changlang, 1.0),
+    ('miaogaota', bm.build_miaogaota, 1.0),
+    ('xihuayuan', bm.build_xihuayuan, 1.0),
+    ('jingminglou', bm.build_jingminglou, 1.0),
 ]
 VIEWS = [('hero', 35, 16, 1.0), ('oblique', -38, 26, 1.0), ('front', 0, 6, 1.02), ('side', 90, 7, 1.02)]
 

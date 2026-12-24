@@ -825,6 +825,316 @@ def build_temple():
     finish('temple')
 
 
+
+def build_yudaiqiao():
+    clear()
+    # 清漪园西堤·玉带桥：单孔高拱汉白玉石桥（1879 赖阿芳照片）
+    L = 30.0
+    W = 6.6
+    nseg = 13
+    white = mat('white', COL['white'])
+    stone2 = mat('stone2', COL['stone2'])
+    dark = mat('dark', COL['dark'])
+
+    def zd(x):
+        c = max(0.0, math.cos(math.pi * x / L))
+        return 0.5 + 7.0 * (c ** 1.35)
+
+    for i in range(nseg):
+        x0 = -L / 2 + i * L / nseg; x1 = x0 + L / nseg; xm = (x0 + x1) / 2
+        ang = -math.atan2(zd(x1) - zd(x0), x1 - x0)
+        add_box((L / nseg + 0.15, W, 0.85), (xm, 0, zd(xm)), white, rot=(0, ang, 0))
+    # 单孔大拱：按拱券剖面逐段填充拱肩（避免整圆外筒）
+    r_in = 5.8
+    zc = zd(0) - 0.42 - r_in
+    nwall = 28
+    for i in range(nwall):
+        xm = -L / 2 + (i + 0.5) * L / nwall
+        ztop = zd(xm) - 0.4
+        if abs(xm) < r_in:
+            zarch = zc + math.sqrt(max(0.0, r_in * r_in - xm * xm))
+        else:
+            zarch = 0.0
+        if ztop > zarch + 0.05:
+            h = ztop - zarch
+            add_box((L / nwall + 0.12, W, h), (xm, 0, zarch + h / 2), white)
+    # 拱券石圈（细带）
+    for k in range(20):
+        a0 = math.pi * k / 20; a1 = math.pi * (k + 1) / 20
+        am = (a0 + a1) / 2
+        x = math.cos(am) * (r_in + 0.32); z = zc + math.sin(am) * (r_in + 0.32)
+        add_box((0.62, W + 0.35, 0.7), (x, 0, z), stone2, rot=(0, am - math.pi / 2, 0))
+    # 两端桥台
+    for sx in (-1, 1):
+        add_box((6.0, W + 1.4, 1.0), (sx * (L / 2 + 2.6), 0, 0.5), stone2)
+        add_box((2.2, W + 1.8, 2.0), (sx * (L / 2 + 1.0), 0, 1.0), white)
+    # 汉白玉望柱栏板
+    xs = [-L / 2 + k * (L / 26) for k in range(27)]
+    for y in (-W / 2 + 0.25, W / 2 - 0.25):
+        for k, x in enumerate(xs):
+            z = zd(x) + 0.4
+            add_box((0.36, 0.36, 1.05), (x, y, z + 0.52), white)
+            add_box((0.48, 0.48, 0.16), (x, y, z + 1.12), white)
+            if k < len(xs) - 1:
+                x2 = xs[k + 1]; ang = -math.atan2(zd(x2) - zd(x), x2 - x); xm = (x + x2) / 2
+                add_box((x2 - x - 0.22, 0.2, 0.3), (xm, y, zd(xm) + 0.4 + 0.72), white, rot=(0, ang, 0))
+    finish('yudaiqiao')
+
+
+def build_zhichunting():
+    clear()
+    # 清漪园·知春亭：重檐四角攒尖方亭，立于湖中小岛，石桥连岸
+    add_cyl(9.2, 1.1, (0, 0, 0.55), mat('stone', COL['stone']), vertices=18)
+    add_cyl(10.4, 0.3, (0, 0, 0.15), mat('stone2', COL['stone2']), vertices=18)
+    # 岛上叠石
+    mr = mat('rock', COL['stone2'])
+    for (rx, ry, sc) in [(-7.5, 2.0, 1.4), (7.2, 3.0, 1.2), (3.0, -7.4, 1.3), (-4.0, -6.8, 1.1), (-8.0, -2.5, 1.0)]:
+        add_cyl(1.2 * sc, 2.0 * sc, (rx, ry, 0.9 + 0.8 * sc), mr, vertices=7, r2=0.45 * sc)
+    zt = 1.1
+    # 亭基与石栏
+    add_box((8.4, 8.4, 0.9), (0, 0, zt + 0.45), mat('stone', COL['stone']), bevel=0.08)
+    hx = 3.8
+    mw = mat('white', COL['white'])
+    for a, b, c, d in [(-hx, -hx, hx, -hx), (hx, -hx, hx, hx), (hx, hx, -hx, hx), (-hx, hx, -hx, -hx)]:
+        add_rail_line(a, b, c, d, zt + 0.9, 0.85, mw, every=1.9)
+    z0 = zt + 0.9
+    # 12 根红柱
+    cols = []
+    for cx in (-3.0, -1.0, 1.0, 3.0):
+        for cy in (-3.0, 3.0):
+            cols.append((cx, cy))
+    for cy in (-1.0, 1.0):
+        for cx in (-3.0, 3.0):
+            cols.append((cx, cy))
+    for (cx, cy) in cols:
+        add_cyl(0.28, 5.0, (cx, cy, z0 + 2.5), mat('red2', COL['red2']), vertices=8)
+    add_box((6.8, 6.8, 0.45), (0, 0, z0 + 5.0), mat('dark', COL['dark']))
+    # 重檐攒尖顶（下檐 + 上檐 + 宝顶）
+    add_curved_roof(9.8, 9.8, 2.3, z0 + 5.15, mat('glaze', COL['glaze']), lift=0.55, ridge_ratio=0.08)
+    add_cyl(3.5, 1.1, (0, 0, z0 + 7.2), mat('green', COL['green']), vertices=8, r2=3.4)
+    add_curved_roof(7.0, 7.0, 3.2, z0 + 7.6, mat('glaze', COL['glaze']), lift=0.5, ridge_ratio=0.04)
+    add_cyl(0.5, 2.2, (0, 0, z0 + 12.0), mat('gold', COL['gold'], rough=0.35, metal=0.65), vertices=8, r2=0.08)
+    # 连岸石桥（西侧）
+    add_box((12.0, 4.2, 0.9), (-14.5, 0, 1.15), mat('stone', COL['stone']))
+    for yy in (-1.8, 1.8):
+        add_box((12.0, 0.26, 0.34), (-14.5, yy, 2.2), mw)
+        for k in range(6):
+            add_box((0.34, 0.34, 1.0), (-20.0 + k * 2.2, yy, 1.6 + 0.5 + 0.3), mw)
+    # 垂柳与松柏
+    mt = mat('trunk', COL['wood']); ml = mat('pine', COL['green'])
+    for (px, py, sc) in [(-8.6, -4.5, 1.0), (8.8, -3.5, 1.05), (1.5, 8.5, 0.95), (-19.0, 3.5, 1.1)]:
+        add_pine(px, py, 0.0, sc, mt, ml)
+    finish('zhichunting')
+
+
+def build_xiangshangate():
+    clear()
+    # 静宜园·香山公园东宫门：五开间单檐歇山灰瓦门殿，三明两暗，铜狮一对
+    TW, TD, TH = 28, 12, 1.0
+    add_box((TW, TD, TH), (0, 0, TH / 2), mat('stone', COL['stone']), bevel=0.1)
+    add_box((TW + 0.9, TD + 0.9, 0.22), (0, 0, 0.11), mat('stone2', COL['stone2']))
+    add_stairs_front(9.0, 5, 0.2, 0.55, -TD / 2 - 5 * 0.55, 0.0, mat('stone2', COL['stone2']))
+    zt = TH
+    W, D, H = 22, 8.2, 7.0
+    bh = H * 0.58
+    add_box((W * 0.9, D * 0.8, bh), (0, 0, zt + bh / 2), mat('wall', COL['red']))
+    for i in range(6):
+        x = -W * 0.43 + i * (W * 0.86 / 5)
+        for y in (-D * 0.42, D * 0.42):
+            add_cyl(0.3, bh, (x, y, zt + bh / 2), mat('col', COL['red2']), vertices=9)
+    bays = [-W * 0.43 + (i + 0.5) * (W * 0.86 / 5) for i in range(5)]
+    for bi, bx in enumerate(bays):
+        if bi in (1, 2, 3):
+            add_box((W * 0.86 / 5 * 0.62, 0.16, bh * 0.68), (bx, -D * 0.385, zt + bh * 0.42), mat('dark', COL['dark']))
+        else:
+            add_box((W * 0.86 / 5 * 0.7, 0.16, bh * 0.4), (bx, -D * 0.385, zt + bh * 0.34), mat('wood', COL['wood']))
+    add_box((W * 0.9, D * 0.82, 0.42), (0, 0, zt + bh + 0.22), mat('dark', COL['dark']))
+    rh = 3.6
+    add_curved_roof(W + 3.2, D + 3.2, rh, zt + bh + 0.45, mat('roof', COL['tile']), lift=0.5)
+    add_box((W * 0.42, 0.55, 0.34), (0, 0, zt + bh + 0.45 + rh + 0.06), mat('tile2', COL['tile2']))
+    for sx in (-1, 1):
+        add_box((4.2, 3.6, 4.0), (sx * (W / 2 + 2.0), 0.3, zt + 2.0), mat('red2', COL['red2']))
+    for sx in (-1, 1):
+        add_lion(sx * 6.8, -7.8, 0.0, mat('stone', COL['stone2']), mat('dark', COL['dark']), sc=0.9)
+    mt = mat('trunk', COL['wood']); ml = mat('pine', COL['green'])
+    for (px, py, sc) in [(-12.0, 3.5, 1.15), (12.0, 3.5, 1.05), (-14.0, -1.5, 1.0), (14.0, -1.0, 1.1)]:
+        add_pine(px, py, 0.0, sc, mt, ml)
+    finish('xiangshangate')
+
+
+def build_yuquanbaotu():
+    clear()
+    # 静明园·玉泉趵突：汉白玉方池 + 泉眼 + 碑亭（示意）
+    add_box((18, 14, 0.6), (0, 0, 0.3), mat('stone', COL['stone']), bevel=0.08)
+    add_box((19, 15, 0.2), (0, 0, 0.1), mat('stone2', COL['stone2']))
+    zt = 0.6
+    # 方池石栏
+    mw = mat('white', COL['white'])
+    pool_w = 8.0
+    for (cx, cy, w, d) in [(0, -pool_w / 2, pool_w + 1.2, 0.9), (0, pool_w / 2, pool_w + 1.2, 0.9), (-pool_w / 2, 0, 0.9, pool_w - 0.9), (pool_w / 2, 0, 0.9, pool_w - 0.9)]:
+        add_box((w, d, 0.75), (cx, cy, zt + 0.375), mw)
+        add_box((w + 0.2, d + 0.2, 0.16), (cx, cy, zt + 0.82), mat('stone2', COL['stone2']))
+    # 池水面与泉眼
+    add_box((pool_w - 0.6, pool_w - 0.6, 0.12), (0, 0, zt + 0.55), mat('water', '#4f8188', rough=0.2, metal=0.05))
+    for k in range(9):
+        ang = k * 0.7
+        rr = 0.4 + 0.5 * (k % 3)
+        add_cyl(0.28 + 0.12 * (k % 2), 0.5, (math.cos(ang) * rr, math.sin(ang) * rr, zt + 0.8), mat('white', '#e8f2f0'), vertices=8, r2=0.02)
+    # 池畔小桥
+    add_box((3.6, 5.2, 0.35), (0, -6.4, zt + 0.12), mat('white', COL['white']))
+    # 碑亭（方亭重檐）
+    py = 5.6
+    pz = zt
+    add_box((5.6, 5.6, 0.8), (0, py, pz + 0.4), mat('stone', COL['stone']))
+    for cx in (-2.2, 2.2):
+        for cy in (-2.2, 2.2):
+            add_cyl(0.26, 4.2, (cx, py + cy, pz + 0.8 + 2.1), mat('red2', COL['red2']), vertices=8)
+    add_box((4.6, 4.6, 0.35), (0, py, pz + 5.0), mat('dark', COL['dark']))
+    add_curved_roof(6.8, 6.8, 2.3, pz + 5.15, mat('glaze', COL['glaze']), lift=0.5, ridge_ratio=0.05)
+    add_box((1.5, 0.35, 2.2), (0, py - 0.4, pz + 1.9), mat('stone', COL['white']))
+    add_box((1.9, 0.6, 0.35), (0, py - 0.4, pz + 0.75), mat('stone2', COL['stone2']))
+    add_cyl(0.28, 0.9, (0, py, pz + 6.2), mat('gold', COL['gold'], rough=0.4, metal=0.5), vertices=8, r2=0.06)
+    # 松柏与叠石
+    mt = mat('trunk', COL['wood']); ml = mat('pine', COL['green'])
+    for (px, py2, sc) in [(-7.8, 3.5, 1.05), (7.8, 3.5, 1.0), (-8.0, -3.5, 0.9), (8.2, -4.0, 1.1)]:
+        add_pine(px, py2, 0.0, sc, mt, ml)
+    mr = mat('rock', COL['stone2'])
+    for (rx, ry, sc) in [(6.6, -5.6, 1.0), (-6.6, -5.2, 1.1), (7.4, 1.2, 0.8)]:
+        add_cyl(1.1 * sc, 1.9 * sc, (rx, ry, 0.8 * sc), mr, vertices=7, r2=0.45 * sc)
+    finish('yuquanbaotu')
+
+
+def build_changlang():
+    clear()
+    # 清漪园·长廊（一段）：柱枋彩画、灰瓦顶、临湖石基
+    L = 56.0
+    add_box((L + 3.0, 7.2, 0.5), (0, 0, 0.25), mat('stone', COL['stone']))
+    add_box((L + 3.4, 7.6, 0.2), (0, 0, 0.1), mat('stone2', COL['stone2']))
+    for i in range(15):
+        x = -L / 2 + i * (L / 14)
+        for y in (-2.4, 2.4):
+            add_cyl(0.24, 4.2, (x, y, 0.5 + 2.1), mat('red2', COL['red2']), vertices=8)
+        # 坐凳栏杆
+        for y in (-2.4, 2.4):
+            if i < 14:
+                x2 = x + L / 14
+                add_box((L / 14 - 0.3, 0.16, 0.5), ((x + x2) / 2, y, 0.5 + 0.52), mat('red', COL['red']))
+    # 额枋彩画带（绿/蓝/金）
+    add_box((L + 0.8, 5.4, 0.42), (0, 0, 0.5 + 4.35), mat('green', COL['green']))
+    add_box((L + 1.0, 5.6, 0.22), (0, 0, 0.5 + 4.72), mat('glaze2', COL['glaze2']))
+    for i in range(14):
+        x = -L / 2 + (i + 0.5) * (L / 14)
+        for y in (-2.62, 2.62):
+            add_box((2.4, 0.18, 0.32), (x, y, 0.5 + 4.3), mat('gold', COL['gold'], rough=0.55))
+            add_box((1.2, 0.16, 0.2), (x, y, 0.5 + 4.55), mat('red2', COL['red2']))
+    # 灰瓦卷棚廊顶
+    add_curved_roof(L + 2.0, 7.4, 1.85, 0.5 + 4.95, mat('roof', COL['tile']), lift=0.32, ridge_ratio=0.92)
+    for sx in (-1, 1):
+        add_box((1.6, 7.8, 1.0), (sx * (L / 2 + 0.8), 0, 0.5 + 4.3), mat('red', COL['red']))
+    # 廊端垂柳
+    mt = mat('trunk', COL['wood']); ml = mat('pine', COL['green'])
+    for (px, py, sc) in [(-L / 2 - 5, -3.0, 1.05), (L / 2 + 5, 3.0, 1.0)]:
+        add_pine(px, py, 0.0, sc, mt, ml)
+    finish('changlang')
+
+
+def build_miaogaota():
+    clear()
+    # 静明园·妙高塔（金刚宝座塔示意）：方形高台 + 五塔
+    stone = mat('stone', COL['stone'])
+    white = mat('white', COL['white'])
+    tile = mat('tile', COL['tile2'])
+    add_box((13, 13, 0.8), (0, 0, 0.4), mat('stone2', COL['stone2']))
+    add_stairs_front(5.2, 6, 0.22, 0.55, -6.5 - 6 * 0.55, 0.0, mat('stone2', COL['stone2']))
+    # 宝座台身（收分两层）
+    add_box((11, 11, 7.6), (0, 0, 0.8 + 3.8), stone, bevel=0.15)
+    add_box((9.5, 9.5, 1.2), (0, 0, 8.4 + 0.6), white)
+    add_box((8.4, 8.4, 0.6), (0, 0, 9.6 + 0.3), stone)
+    # 四面券龛（暗）
+    for k in range(4):
+        a = k * math.pi / 2
+        px, py = math.cos(a) * 5.1, math.sin(a) * 5.1
+        add_box((2.4, 0.2, 3.4), (px, py, 0.8 + 3.6), mat('dark', COL['dark']), rot=(0, 0, a + math.pi / 2))
+        add_cyl(1.2, 0.25, (px, py, 0.8 + 5.3), mat('dark', COL['dark']), vertices=12, rot=(math.pi / 2, 0, a))
+    # 五塔
+    def mini_pagoda(x, y, z, sc, tiers=3):
+        # 方形塔身 + 层层出檐 + 塔刹
+        w = 2.0 * sc
+        base = add_box((w * 1.25, w * 1.25, 0.5 * sc), (x, y, z + 0.25 * sc), white)
+        zz = z + 0.5 * sc
+        for t in range(tiers):
+            rr = w * (1 - t * 0.13)
+            add_box((rr, rr, 1.0 * sc), (x, y, zz + 0.5 * sc), stone)
+            add_box((rr * 1.45, rr * 1.45, 0.28 * sc), (x, y, zz + 1.0 * sc + 0.14 * sc), tile)
+            zz += 1.28 * sc
+        add_cyl(0.36 * sc, 1.5 * sc, (x, y, zz + 0.75 * sc), mat('gold', COL['gold'], rough=0.4, metal=0.55), vertices=8, r2=0.05)
+    mini_pagoda(0, 0, 10.2, 1.7, tiers=4)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            mini_pagoda(sx * 2.75, sy * 2.75, 10.2, 0.92, tiers=2)
+    # 松柏与叠石
+    mt = mat('trunk', COL['wood']); ml = mat('pine', COL['green'])
+    for (px, py, sc) in [(-8.6, 2.0, 1.05), (8.6, -1.5, 1.0), (2.0, 8.8, 0.95)]:
+        add_pine(px, py, 0.0, sc, mt, ml)
+    finish('miaogaota')
+
+
+def build_xihuayuan():
+    clear()
+    # 畅春园·西花园（今海淀公园湖一带示意）：湖池 + 水榭 + 曲桥 + 柳岸
+    add_cyl(15.0, 0.5, (0, 0, 0.25), mat('stone', COL['stone']), vertices=28)
+    add_cyl(13.6, 0.12, (0, 0, 0.54), mat('water', '#4f8188', rough=0.2, metal=0.05), vertices=28)
+    # 水榭（临湖方亭 + 平台）
+    px, py = 0.0, 11.0
+    add_box((12, 7, 0.9), (px, py, 0.55), mat('stone', COL['stone']))
+    for cx in (-4.6, -1.6, 1.6, 4.6):
+        for cy in (-2.4, 2.4):
+            add_cyl(0.26, 4.4, (px + cx, py + cy, 1.0 + 2.2), mat('red2', COL['red2']), vertices=8)
+    add_box((10.4, 5.2, 0.4), (px, py, 1.0 + 4.5), mat('dark', COL['dark']))
+    add_curved_roof(13.0, 7.4, 2.4, 1.0 + 4.7, mat('roof', COL['tile']), lift=0.5, ridge_ratio=0.55)
+    for a, b, c, d in [(px - 5.6, py - 3.1, px + 5.6, py - 3.1), (px - 5.6, py + 3.1, px + 5.6, py + 3.1)]:
+        add_rail_line(a, b, c, d, 1.0, 0.9, mat('red2', COL['red2']), every=2.0)
+    # 曲桥（跨水）
+    pts = [(-10.5, 4.0), (-4.0, 2.0), (2.5, -2.0), (9.0, -5.0)]
+    for i in range(len(pts) - 1):
+        x0, y0 = pts[i]; x1, y1 = pts[i + 1]
+        L2 = math.hypot(x1 - x0, y1 - y0); ang = math.atan2(y1 - y0, x1 - x0)
+        add_box((L2 + 0.4, 2.4, 0.28), ((x0 + x1) / 2, (y0 + y1) / 2, 1.0), mat('white', COL['white']), rot=(0, 0, ang))
+        for off in (-1.0, 1.0):
+            ox, oy = -math.sin(ang) * off, math.cos(ang) * off
+            add_box((L2, 0.16, 0.45), ((x0 + x1) / 2 + ox, (y0 + y1) / 2 + oy, 1.35), mat('red2', COL['red2']), rot=(0, 0, ang))
+    # 岸石、垂柳松柏、小亭（西岸）
+    mt = mat('trunk', COL['wood']); ml = mat('pine', COL['green'])
+    for (tx, ty, sc) in [(-13.5, 9.0, 1.05), (13.0, 9.5, 1.0), (-13.8, -7.5, 0.95), (12.6, -8.5, 1.05), (0.0, -15.2, 0.9)]:
+        add_pine(tx, ty, 0.0, sc, mt, ml)
+    mr = mat('rock', COL['stone2'])
+    for (rx, ry, sc) in [(-12.0, 4.6, 1.1), (11.5, 3.5, 1.0), (6.0, -11.5, 1.2), (-8.0, 11.5, 0.9)]:
+        add_cyl(1.2 * sc, 2.0 * sc, (rx, ry, 0.8 * sc), mr, vertices=7, r2=0.45 * sc)
+    finish('xihuayuan')
+
+
+def build_jingminglou():
+    clear()
+    # 清漪园·西堤景明楼（示意）：两层临湖楼阁 + 石台 + 柳岸
+    add_box((18, 12, 0.9), (0, 0, 0.45), mat('stone', COL['stone']), bevel=0.08)
+    add_box((19, 13, 0.24), (0, 0, 0.12), mat('stone2', COL['stone2']))
+    add_stairs_front(5.6, 4, 0.22, 0.55, -6.0 - 4 * 0.55, 0.0, mat('stone2', COL['stone2']))
+    zt = 0.9
+    place_hall(13, 7.6, 5.2, COL['tile'], COL['red'], {'base_h': 0.5, 'steps': False}, dx=0, dy=0.3, dz=zt)
+    place_hall(8.6, 5.4, 3.6, COL['tile'], COL['red'], {'base_h': 0.3, 'steps': False}, dx=0, dy=0.3, dz=zt + 4.9)
+    # 台基栏杆
+    mw = mat('white', COL['white'])
+    for y in (-5.6, 5.6):
+        add_rail_line(-8.6, y, 8.6, y, zt, 0.95, mw, every=2.0)
+    for x in (-8.6, 8.6):
+        add_rail_line(x, -5.6, x, 5.6, zt, 0.95, mw, every=2.0)
+    # 临湖石栏与垂柳
+    add_box((20, 1.4, 0.35), (0, -8.5, 0.35), mat('stone', COL['stone']))
+    mt = mat('trunk', COL['wood']); ml = mat('pine', COL['green'])
+    for (px, py, sc) in [(-11.0, -4.0, 1.1), (11.0, -4.0, 1.05), (-12.5, 5.0, 1.0), (12.5, 5.0, 1.1)]:
+        add_pine(px, py, 0.0, sc, mt, ml)
+    finish('jingminglou')
+
 def finish(name):
     # join all mesh objects
     bpy.ops.object.select_all(action='SELECT')
@@ -864,6 +1174,14 @@ BUILDERS = [
     ('shiqikongqiao', build_shiqikongqiao),
     ('donggongmen', build_donggongmen),
     ('temple', build_temple),
+    ('yudaiqiao', build_yudaiqiao),
+    ('zhichunting', build_zhichunting),
+    ('xiangshangate', build_xiangshangate),
+    ('yuquanbaotu', build_yuquanbaotu),
+    ('changlang', build_changlang),
+    ('miaogaota', build_miaogaota),
+    ('xihuayuan', build_xihuayuan),
+    ('jingminglou', build_jingminglou),
 ]
 
 def main():
