@@ -4,9 +4,9 @@
  */
 window.SSWY_RESTORE = {
   updatedAt: '2026-12-25',
-  batches: [{ n: 1, label: '第一批 · 四园各一景' }, { n: 2, label: '第二批 · 清漪园 / 静宜园 / 畅春园' }],
-  title: '小批量复原 · 第一、二批',
-  intro: '已出两批共 8 景。第一批：清漪园佛香阁、静明园玉峰塔、静宜园香山寺、畅春园恩佑寺山门；第二批：清漪园排云殿、十七孔桥，静宜园勤政殿，畅春园恩慕寺山门。流程与圆明园站一致：先考据（公开馆藏影像 + 文献）并记录依据层级，再以 Blender 建模、Cycles 定机位渲染四视图，并标注热点与来源；随后以自建三维模型渲染为基准，用千问生图模型（qwen-image-3.0-pro 图生图）生成写实复原图。非考古测绘，三维体量与 AI 复原图均为示意复原。',
+  batches: [{ n: 1, label: '第一批 · 四园各一景' }, { n: 2, label: '第二批 · 清漪园 / 静宜园 / 畅春园' }, { n: 3, label: '第三批 · 清漪园 / 静宜园 / 静明园 / 畅春园' }],
+  title: '小批量复原 · 第一至三批',
+  intro: '已出三批共 12 景。第一批：清漪园佛香阁、静明园玉峰塔、静宜园香山寺、畅春园恩佑寺山门；第二批：清漪园排云殿、十七孔桥，静宜园勤政殿，畅春园恩慕寺山门；第三批：清漪园东宫门、静宜园见心斋、静明园东岳庙、畅春园九经三事殿。流程与圆明园站一致：先考据（公开馆藏影像 + 文献）并记录依据层级，再以 Blender 建模、Cycles 定机位渲染四视图，并标注热点与来源；随后以自建三维模型渲染为基准，用千问生图模型（qwen-image-3.0-pro 图生图）生成写实复原图。非考古测绘，三维体量与 AI 复原图均为示意复原。',
   tiers: [
     { k: 'A', name: '原始图档 / 实测 / 现存实物', note: '样式雷图档、实测图、现存建筑与遗址实测' },
     { k: 'B', name: '同时期影像 + 文献', note: '19 世纪末—20 世纪初照片、地方志与论文互证' },
@@ -246,6 +246,118 @@ window.SSWY_RESTORE = {
         { n: '券门与雕花石券脸', p: [0, 3.5, 5.7], d: '一开间券门，汉白玉雕花石券脸。' },
         { n: '红墙与翼墙', p: [6.0, 4.0, 4.5], d: '红墙墙身与两侧翼墙。' },
         { n: '石台基与踏跺', p: [0, 0.8, 5.5], d: '石台基、四级踏跺。' }
+      ]
+    }
+    ,
+    {
+      batch: 3, id: 'donggongmen', name: '东宫门', en: 'East Palace Gate', garden: '清漪园', gardenId: 'qingyiyuan', modern: '今颐和园 · 正门',
+      status: '现存（光绪重建）', tier: 'B',
+      hero: '../assets/restore/renders-c2/donggongmen-hero.webp',
+      render: '../assets/restore/ai/donggongmen.webp',
+      renderThumb: '../assets/restore/ai/donggongmen-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/donggongmen-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/donggongmen-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/donggongmen-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/donggongmen-side.webp' }
+      ],
+      model: '../map3d/models/donggongmen.glb',
+      dims: '颐和园正门，面阔五间、三明两暗，单檐歇山灰瓦顶黄琉璃剪边，前设汉白玉台基、宽阶与铜狮一对。',
+      note: '依 2010、1991 年现状照片与公开资料：五开间单檐歇山门殿，三间开门、两端槛墙木格窗，朱红檐柱与彩画额枋，汉白玉台基宽阶，铜狮立于石须弥座；正中匾额为素面示意（不刻字）。',
+      sources: [
+        { t: 'Summer palace gate（2010 现状）', a: 'Flickr 贡献者', l: 'CC BY 2.0', u: 'https://commons.wikimedia.org/wiki/File:Summer_palace_gate_(4284075171).jpg' },
+        { t: 'Summer Palace（1991 幻灯片，铜狮与檐口细节）', a: 'WorldHistoryPics', l: 'CC0', u: 'https://commons.wikimedia.org/wiki/File:Summer_Palace_(9864423784).jpg' },
+        { t: '《颐和园东宫门》公开资料', a: '—', l: '公开资料 / 现场照片', u: '' }
+      ],
+      hotspots: [
+        { n: '歇山灰瓦屋顶', p: [0, 11.0, 0], d: '单檐歇山灰瓦顶，黄琉璃正脊与剪边。' },
+        { n: '三明两暗门洞', p: [0, 6.2, 7.4], d: '中间三间为门洞，两端开间设槛墙木格窗。' },
+        { n: '正中素面匾额', p: [0, 7.0, 8.8], d: '檐下正中匾额（示意，不刻字）。' },
+        { n: '铜狮一对', p: [8.5, 3.2, 9.2], d: '门前铜狮立于石须弥座。' },
+        { n: '汉白玉台基与踏跺', p: [0, 1.1, 9.4], d: '石台基与六步宽阶。' }
+      ]
+    },
+    {
+      batch: 3, id: 'jianxinzhai', name: '见心斋', en: 'Jianxinzhai', garden: '静宜园', gardenId: 'jingyiyuan', modern: '今香山公园',
+      status: '现存（静宜园少数幸存建筑群之一）', tier: 'B',
+      hero: '../assets/restore/renders-c2/jianxinzhai-hero.webp',
+      render: '../assets/restore/ai/jianxinzhai.webp',
+      renderThumb: '../assets/restore/ai/jianxinzhai-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/jianxinzhai-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/jianxinzhai-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/jianxinzhai-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/jianxinzhai-side.webp' }
+      ],
+      model: '../map3d/models/jianxinzhai.glb',
+      dims: '正殿三开间临半圆水池，半圆回廊环抱池水，后侧重檐小楼与叠石假山。',
+      note: '依 2012 年现状照片重建：正殿（灰瓦红柱格扇）面池而立，半圆形石砌水池与半圆形回廊（红柱、灰瓦廊顶、红栏板）环抱，右后重檐两层小楼（听松楼示意），右侧叠石假山与松柏。',
+      sources: [
+        { t: '见心斋 - Jianxin Hall（2012 现状）', a: 'Panoramio 贡献者', l: 'CC BY 3.0', u: 'https://commons.wikimedia.org/wiki/File:见心斋_-_Jianxin_Hall_-_2012.11_-_panoramio.jpg' },
+        { t: '《宜静原同明静理，此山近接彼山青——清代皇家园林静宜园、静明园研究》', a: '殷亮', l: '天津大学硕士论文 2006（文献）', u: '' }
+      ],
+      hotspots: [
+        { n: '灰瓦正殿', p: [0, 6.5, -3], d: '三开间灰瓦正殿，朱红柱枋与木格窗，面池而立。' },
+        { n: '半圆水池', p: [0, 1.0, 7], d: '正殿前半月形石砌水池，池水反照廊影。' },
+        { n: '半圆回廊', p: [0, 3.5, 14], d: '半圆形回廊：红柱、灰瓦廊顶、红栏板。' },
+        { n: '重檐小楼', p: [10.5, 7.0, -9], d: '右后侧重檐两层小楼（听松楼示意）。' },
+        { n: '叠石假山与松柏', p: [13.5, 2.2, 6], d: '右侧假山叠石与古松侧柏。' }
+      ]
+    },
+    {
+      batch: 3, id: 'temple', name: '东岳庙', en: 'Dongyue Temple', garden: '静明园', gardenId: 'jingmingyuan', modern: '玉泉山东麓（原构无存）',
+      status: '已毁 · 位置示意', tier: 'C',
+      hero: '../assets/restore/renders-c2/temple-hero.webp',
+      render: '../assets/restore/ai/temple.webp',
+      renderThumb: '../assets/restore/ai/temple-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/temple-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/temple-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/temple-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/temple-side.webp' }
+      ],
+      model: '../map3d/models/temple.glb',
+      dims: '石台地上的佛寺院落：中轴山门与单檐歇山正殿，东西配殿与院墙，院中松柏与铜鼎。',
+      note: '东岳庙在玉泉山东麓，原构无存；依 20 世纪初玉泉山旧影（亜細亜大観、赖阿芳、拉里贝）与 2020 年远景照片，按清代寺宇常见格局示意：石台地、山门、正殿、配殿、院墙、松柏。属 C 级推断复原。',
+      sources: [
+        { t: 'Jade Spring Hill2020（玉泉山远景）', a: 'Charlie fong', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:Jade_Spring_Hill2020.jpg' },
+        { t: '亜細亜大観 02 101「玉泉山」（20 世纪初）', a: '亜細亜大観（黑龙会）', l: 'Public domain', u: 'https://commons.wikimedia.org/wiki/File:亜細亜大観_02_101_%22玉泉山%22.jpg' },
+        { t: '玉泉山右便白塔（约 1879）', a: 'Lai Afong（赖阿芳）', l: 'Public domain', u: 'https://commons.wikimedia.org/wiki/File:玉泉山右便白塔.jpg' },
+        { t: '《解读光绪重修静明园工程——基于样式雷图档和历史照片的研究》', a: '杨菁、王其亨', l: '《中国园林》2012 年第 11 期（文献）', u: '' }
+      ],
+      hotspots: [
+        { n: '山门', p: [0, 4.6, 14], d: '中轴前段山门殿，前接踏跺。' },
+        { n: '正殿（单檐歇山）', p: [0, 8.0, 2], d: '石台地中轴正殿，灰瓦单檐歇山。' },
+        { n: '东西配殿與院墙', p: [12, 5.0, 5], d: '两厢配殿与院墙围合。' },
+        { n: '松柏与铜鼎', p: [0, 2.8, 7], d: '院中古松侧柏与铜鼎。' }
+      ]
+    },
+    {
+      batch: 3, id: 'jiujingsanshi', name: '九经三事殿', en: 'Jiujing Sanshi Hall', garden: '畅春园', gardenId: 'changchunyuan', modern: '今北京大学西侧（无地面遗存）',
+      status: '已毁 · 位置示意', tier: 'C',
+      hero: '../assets/restore/renders-c2/jiujingsanshi-hero.webp',
+      render: '../assets/restore/ai/jiujingsanshi.webp',
+      renderThumb: '../assets/restore/ai/jiujingsanshi-760.webp',
+      views: [
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/jiujingsanshi-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/jiujingsanshi-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/jiujingsanshi-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/jiujingsanshi-side.webp' }
+      ],
+      model: '../map3d/models/jiujingsanshi.glb',
+      dims: '畅春园中路正殿，康熙听政理事之所；无地面遗存，位置与体量据文献图档推定。',
+      note: '依《清代畅春园复原及理法探析》等文献与清代三山五园位置图示意：中轴山门—正殿—东西配殿—院墙，朴素灰瓦、素木朱柱、石台基石栏，殿前铜鼎与松柏；康熙早期御苑不事雕华的气质。属 C 级示意。',
+      sources: [
+        { t: 'Qing dynasty imperial gardens in Peking（清代三山五园位置图）', a: 'kallgan', l: 'CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:Qing_dynasty_imperial_gardens_in_Peking.jpg' },
+        { t: '《清代畅春园复原及理法探析》', a: '朱强等', l: '《风景园林》2019 年第 2 期（文献）', u: '' },
+        { t: '《畅春园西花园布局新探》', a: '鲍润生', l: '《中国园林》2024 年第 7 期（文献）', u: '' }
+      ],
+      hotspots: [
+        { n: '九经三事殿（正殿）', p: [0, 9.0, 2], d: '单檐歇山灰瓦正殿，素木朱柱、朴素彩画。' },
+        { n: '山门', p: [0, 4.4, 20], d: '中轴前段山门。' },
+        { n: '东西配殿', p: [15, 5.2, 4], d: '两厢配殿与院墙围合。' },
+        { n: '院墙与松柏', p: [0, 2.2, 15], d: '红墙院落与古松侧柏。' },
+        { n: '殿前铜鼎', p: [0, 3.0, 6], d: '石台基前铜鼎。' }
       ]
     }
   ]

@@ -33,7 +33,7 @@
       lastBatch = s.batch;
       var bmeta = (D.batches || []).filter(function (b) { return b.n === s.batch; })[0];
       var count = D.scenes.filter(function (x) { return x.batch === s.batch; }).length;
-      var bh = el('h2', 'rp-batch', '第' + (s.batch === 1 ? '一' : s.batch === 2 ? '二' : s.batch) + '批 · ' + count + ' 景' + (bmeta ? ' · ' + bmeta.label.split('·').slice(-1)[0].trim() : ''));
+      var bh = el('h2', 'rp-batch', '第' + (s.batch === 1 ? '一' : s.batch === 2 ? '二' : s.batch === 3 ? '三' : s.batch) + '批 · ' + count + ' 景' + (bmeta ? ' · ' + bmeta.label.split('·').slice(-1)[0].trim() : ''));
       bh.id = 'batch-' + s.batch;
       root.appendChild(bh);
     }
@@ -80,7 +80,7 @@
 
     var body = el('div', 'rp-body');
     var meta = el('div', 'rp-meta');
-    if (s.batch) meta.appendChild(el('span', 'rp-tag', '第' + (s.batch === 1 ? '一' : s.batch === 2 ? '二' : s.batch) + '批'));
+    if (s.batch) meta.appendChild(el('span', 'rp-tag', '第' + (s.batch === 1 ? '一' : s.batch === 2 ? '二' : s.batch === 3 ? '三' : s.batch) + '批'));
     meta.appendChild(el('span', 'rp-tag', s.garden + ' · ' + s.modern));
     meta.appendChild(el('span', 'rp-tag', s.status));
     meta.appendChild(el('span', 'rp-tag tier', '依据 ' + s.tier + ' 级'));

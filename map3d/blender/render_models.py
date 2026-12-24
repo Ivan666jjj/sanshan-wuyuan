@@ -17,6 +17,10 @@ SCENES = [
     ('shiqikongqiao', bm.build_shiqikongqiao, 1.0),
     ('qinzhengdian', bm.build_qinzhengdian, 1.0),
     ('enmusi', bm.build_enmusi, 1.0),
+    ('donggongmen', bm.build_donggongmen, 1.0),
+    ('jianxinzhai', bm.build_jianxinzhai, 1.0),
+    ('temple', bm.build_temple, 1.0),
+    ('jiujingsanshi', bm.build_jiujingsanshi, 1.0),
 ]
 VIEWS = [('hero', 35, 16, 1.0), ('oblique', -38, 26, 1.0), ('front', 0, 6, 1.02), ('side', 90, 7, 1.02)]
 

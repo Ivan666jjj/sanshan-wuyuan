@@ -60,7 +60,7 @@ const MODEL_FOR_ID = {
   qinzhengdian: 'qinzhengdian', xiangshansi: 'xiangshansi', jianxinzhai: 'jianxinzhai',
   jiujingsanshi: 'jiujingsanshi', enmusi: 'enmusi', enyousi: 'enyousi',
 };
-const MODEL_SCALE = { default: 0.24, shiqikongqiao: 0.18, paiyundian: 0.14, xiangshansi: 0.19, donggongmen: 0.215, shanchumen: 0.36, jiujingsanshi: 0.31, qinzhengdian: 0.2, jianxinzhai: 0.335, temple: 0.29, enyousi: 0.34, enmusi: 0.34 };
+const MODEL_SCALE = { default: 0.24, shiqikongqiao: 0.18, paiyundian: 0.14, xiangshansi: 0.19, donggongmen: 0.17, shanchumen: 0.36, jiujingsanshi: 0.21, qinzhengdian: 0.2, jianxinzhai: 0.17, temple: 0.17, enyousi: 0.34, enmusi: 0.34 };
 const MODEL_ROT = {};
 const gltfLoader = new GLTFLoader();
 gltfLoader.setMeshoptDecoder(MeshoptDecoder);
