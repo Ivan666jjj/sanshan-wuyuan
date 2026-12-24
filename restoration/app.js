@@ -33,20 +33,25 @@
 
     var fig = el('figure', 'rp-fig');
     var mainImg = document.createElement('img');
-    mainImg.src = s.hero;
-    mainImg.alt = s.garden + ' · ' + s.name + ' 复原渲染（' + s.tier + ' 级依据）';
+    mainImg.src = s.render || s.hero;
+    mainImg.alt = s.garden + ' · ' + s.name + (s.render ? ' AI 考据复原图（基于自建三维模型）' : ' 复原渲染');
     mainImg.loading = 'lazy';
     mainImg.decoding = 'async';
     fig.appendChild(mainImg);
+    var aiNote = el('figcaption', 'rp-ai-note', s.render ? 'AI 考据复原图 · 以自建 3D 模型为基准（千问生图）· 非考古测绘' : '三维建模渲染（Cycles）');
+    fig.appendChild(aiNote);
 
     var thumbs = el('div', 'rp-thumbs');
-    (s.views || []).forEach(function (v, idx) {
+    var views = [];
+    if (s.render) views.push({ k: 'ai', label: 'AI 复原图', src: s.render, thumb: s.renderThumb });
+    (s.views || []).forEach(function (v) { views.push(v); });
+    views.forEach(function (v, idx) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'rp-thumb' + (idx === 0 ? ' is-active' : '');
       btn.setAttribute('aria-label', s.name + ' ' + v.label + '视图');
       var im = document.createElement('img');
-      im.src = v.src.replace(/\.webp$/, '-680.webp');
+      im.src = v.thumb || v.src.replace(/\.webp$/, '-680.webp');
       im.dataset.full = v.src;
       im.alt = '';
       im.loading = 'lazy';
@@ -55,6 +60,7 @@
       btn.addEventListener('click', function () {
         mainImg.src = v.src;
         mainImg.alt = s.garden + ' · ' + s.name + ' · ' + v.label;
+        if (aiNote) aiNote.textContent = v.k === 'ai' ? 'AI 考据复原图 · 以自建 3D 模型为基准（千问生图）· 非考古测绘' : ('三维建模渲染（Cycles）· ' + v.label);
         thumbs.querySelectorAll('.rp-thumb').forEach(function (x) { x.classList.remove('is-active'); });
         btn.classList.add('is-active');
       });
@@ -122,7 +128,7 @@
 
   if (footEl) {
     var p1 = el('p', null, D.licenseNote);
-    var p2 = el('p', null, '流程：考据（公开馆藏影像 + 文献）→ 依据分层 → Blender 建模（举折屋顶/细部）→ EEVEE 四视图渲染 → 热点与来源。模型与渲染为示意复原，非考古测绘；如需学术引用请核对原文献与馆藏图档。');
+    var p2 = el('p', null, '流程：考据（公开馆藏影像 + 文献）→ 依据分层 → Blender 建模（举折屋顶/细部）→ Cycles 四视图渲染 → 以 3D 渲染为基准用千问生图（qwen-image-3.0-pro 图生图）生成 AI 考据复原图 → 热点与来源。模型、渲染与 AI 图均为示意复原，非考古测绘；AI 图已作生成标识，如需学术引用请核对原文献与馆藏图档。');
     footEl.appendChild(p1);
     footEl.appendChild(p2);
   }

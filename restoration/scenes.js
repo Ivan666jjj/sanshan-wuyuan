@@ -5,23 +5,25 @@
 window.SSWY_RESTORE = {
   updatedAt: '2026-12-25',
   title: '小批量复原 · 第一批',
-  intro: '第一批 4 景：清漪园佛香阁、静明园玉峰塔、静宜园香山寺、畅春园恩佑寺山门。流程与圆明园站一致：先考据（公开馆藏影像 + 文献）并记录依据层级，再以 Blender 建模、定机位渲染四视图，并标注可核对的热点与来源；非考古测绘，所有体量为示意复原。',
+  intro: '第一批 4 景：清漪园佛香阁、静明园玉峰塔、静宜园香山寺、畅春园恩佑寺山门。流程与圆明园站一致：先考据（公开馆藏影像 + 文献）并记录依据层级，再以 Blender 建模、Cycles 定机位渲染四视图，并标注热点与来源；随后以自建三维模型渲染为基准，用千问生图模型（qwen-image-3.0-pro 图生图）生成写实复原图。非考古测绘，三维体量与 AI 复原图均为示意复原。',
   tiers: [
     { k: 'A', name: '原始图档 / 实测 / 现存实物', note: '样式雷图档、实测图、现存建筑与遗址实测' },
     { k: 'B', name: '同时期影像 + 文献', note: '19 世纪末—20 世纪初照片、地方志与论文互证' },
     { k: 'C', name: '现代复原参照 / 推断', note: '复建参照、现状照片与形制推断，仅作示意' }
   ],
-  licenseNote: '模型与渲染：CC BY-SA 4.0（三山五园数字复原计划）。参考照片版权归原作者，链接到 Wikimedia Commons 原页面，遵循各自许可（Public domain / CC0 / CC BY / CC BY-SA）；参考原图仅存于项目研究档案，不随站点再分发。',
+  licenseNote: '三维模型、Cycles 渲染与 AI 复原图：CC BY-SA 4.0（三山五园数字复原计划）；AI 复原图由 qwen-image-3.0-pro 以自建 3D 渲染为参考生成，已加 AI 生成标识说明，不是考古测绘或历史照片。参考照片版权归原作者，链接到 Wikimedia Commons 原页面，遵循各自许可（Public domain / CC0 / CC BY / CC BY-SA）；参考原图仅存于项目研究档案，不随站点再分发。',
   scenes: [
     {
       id: 'foxiangge', name: '佛香阁', en: 'Tower of Buddhist Incense', garden: '清漪园', gardenId: 'qingyiyuan', modern: '今颐和园 · 万寿山前山',
       status: '现存（光绪重建）', tier: 'B',
-      hero: '../assets/restore/renders/foxiangge-hero.webp',
+      hero: '../assets/restore/renders-c2/foxiangge-hero.webp',
+      render: '../assets/restore/ai/foxiangge.webp',
+      renderThumb: '../assets/restore/ai/foxiangge-760.webp',
       views: [
-        { k: 'hero', label: '主视', src: '../assets/restore/renders/foxiangge-hero.webp' },
-        { k: 'oblique', label: '斜视', src: '../assets/restore/renders/foxiangge-oblique.webp' },
-        { k: 'front', label: '正视', src: '../assets/restore/renders/foxiangge-front.webp' },
-        { k: 'side', label: '侧视', src: '../assets/restore/renders/foxiangge-side.webp' }
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/foxiangge-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/foxiangge-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/foxiangge-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/foxiangge-side.webp' }
       ],
       model: '../map3d/models/foxiangge.glb',
       dims: '八角三层四重檐楼阁，通高约 41 米，下承约 20 米石台基（文献常用口径）。',
@@ -44,12 +46,14 @@ window.SSWY_RESTORE = {
     {
       id: 'yufengta', name: '玉峰塔', en: 'Yufeng Pagoda', garden: '静明园', gardenId: 'jingmingyuan', modern: '今玉泉山（不对外开放）',
       status: '现存', tier: 'B',
-      hero: '../assets/restore/renders/yufengta-hero.webp',
+      hero: '../assets/restore/renders-c2/yufengta-hero.webp',
+      render: '../assets/restore/ai/yufengta.webp',
+      renderThumb: '../assets/restore/ai/yufengta-760.webp',
       views: [
-        { k: 'hero', label: '主视', src: '../assets/restore/renders/yufengta-hero.webp' },
-        { k: 'oblique', label: '斜视', src: '../assets/restore/renders/yufengta-oblique.webp' },
-        { k: 'front', label: '正视', src: '../assets/restore/renders/yufengta-front.webp' },
-        { k: 'side', label: '侧视', src: '../assets/restore/renders/yufengta-side.webp' }
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/yufengta-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/yufengta-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/yufengta-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/yufengta-side.webp' }
       ],
       model: '../map3d/models/yufengta.glb',
       dims: '八角七层楼阁式砖石塔，通高约 47.7 米，立于玉泉山顶。',
@@ -70,12 +74,14 @@ window.SSWY_RESTORE = {
     {
       id: 'xiangshansi', name: '香山寺', en: 'Xiangshan Temple', garden: '静宜园', gardenId: 'jingyiyuan', modern: '今香山公园',
       status: '现存（2017 年复建开放）', tier: 'C',
-      hero: '../assets/restore/renders/xiangshansi-hero.webp',
+      hero: '../assets/restore/renders-c2/xiangshansi-hero.webp',
+      render: '../assets/restore/ai/xiangshansi.webp',
+      renderThumb: '../assets/restore/ai/xiangshansi-760.webp',
       views: [
-        { k: 'hero', label: '主视', src: '../assets/restore/renders/xiangshansi-hero.webp' },
-        { k: 'oblique', label: '斜视', src: '../assets/restore/renders/xiangshansi-oblique.webp' },
-        { k: 'front', label: '正视', src: '../assets/restore/renders/xiangshansi-front.webp' },
-        { k: 'side', label: '侧视', src: '../assets/restore/renders/xiangshansi-side.webp' }
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/xiangshansi-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/xiangshansi-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/xiangshansi-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/xiangshansi-side.webp' }
       ],
       model: '../map3d/models/xiangshansi.glb',
       dims: '静宜园二十八景之一；院落坐西朝东依坡而建，复建后 2017 年开放。',
@@ -97,12 +103,14 @@ window.SSWY_RESTORE = {
     {
       id: 'enyousi', name: '恩佑寺山门', en: 'Enyou Temple Gate', garden: '畅春园', gardenId: 'changchunyuan', modern: '今北京大学西侧（现存）',
       status: '现存（2021 年公布为北京市文物保护单位）', tier: 'A',
-      hero: '../assets/restore/renders/enyousi-hero.webp',
+      hero: '../assets/restore/renders-c2/enyousi-hero.webp',
+      render: '../assets/restore/ai/enyousi.webp',
+      renderThumb: '../assets/restore/ai/enyousi-760.webp',
       views: [
-        { k: 'hero', label: '主视', src: '../assets/restore/renders/enyousi-hero.webp' },
-        { k: 'oblique', label: '斜视', src: '../assets/restore/renders/enyousi-oblique.webp' },
-        { k: 'front', label: '正视', src: '../assets/restore/renders/enyousi-front.webp' },
-        { k: 'side', label: '侧视', src: '../assets/restore/renders/enyousi-side.webp' }
+        { k: 'hero', label: '主视', src: '../assets/restore/renders-c2/enyousi-hero.webp' },
+        { k: 'oblique', label: '斜视', src: '../assets/restore/renders-c2/enyousi-oblique.webp' },
+        { k: 'front', label: '正视', src: '../assets/restore/renders-c2/enyousi-front.webp' },
+        { k: 'side', label: '侧视', src: '../assets/restore/renders-c2/enyousi-side.webp' }
       ],
       model: '../map3d/models/enyousi.glb',
       dims: '单开间山门，面阔约 13–14 米（含翼墙，示意），红墙、汉白玉石券脸、黄琉璃顶。',
