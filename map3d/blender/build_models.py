@@ -90,8 +90,11 @@ def add_curved_roof(w, d, h, z0, m, lift=0.55, ridge_ratio=0.46, cx=0.0, cy=0.0,
     rl = max(0.25, hw * ridge_ratio)
     ts = [0.0, 0.10, 0.24, 0.42, 0.62, 0.82, 1.0]
     verts = []; faces = []
+    def prof(t):
+        # 清式举折：三次 Hermite，檐口平缓（斜率 0.35）、近脊陡峻（斜率 1.9）
+        return (t*t*t - 2*t*t + t) * 0.35 + (-2*t*t*t + 3*t*t) + (t*t*t - t*t) * 1.9
     def pt(x, y, t, edgeU, is_ridge=False):
-        z = h * (t ** 1.5)
+        z = h * prof(t)
         # upturned eave corners
         if t < 0.5:
             lift_w = (1.0 - t * 2.0) ** 2

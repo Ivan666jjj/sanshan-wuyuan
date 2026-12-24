@@ -50,9 +50,42 @@ const MODEL_SCALE = { default: 0.2, shiqikongqiao: 0.16, paiyundian: 0.17, xiang
 const MODEL_ROT = {};
 const gltfLoader = new GLTFLoader();
 const modelCache = new Map();
+function decorateModel(root) {
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!m || m.userData.__ribbed) continue;
+      if (/roof|glaze|tile/i.test(m.name || '')) {
+        m.userData.__ribbed = true;
+        // 程序化瓦垄：沿 x 向的明暗条纹，远处自动淡出防摩尔纹
+        m.onBeforeCompile = (shader) => {
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vTilePos;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTilePos = position;');
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vTilePos;')
+            .replace('#include <color_fragment>', `#include <color_fragment>
+              float ribF = vTilePos.x * 7.5;
+              float ribW = fwidth(ribF);
+              float rib = sin(ribF) * 0.5 + 0.5;
+              float ribMask = 1.0 - smoothstep(0.35, 1.0, ribW);
+              diffuseColor.rgb *= mix(1.0, 0.80 + 0.20 * rib, ribMask * 0.7);
+            `);
+        };
+        m.customProgramCacheKey = () => 'sswy-rib-' + m.name;
+        m.needsUpdate = true;
+      }
+    }
+  });
+  return root;
+}
+
 function loadModel(name) {
   if (!modelCache.has(name)) {
-    modelCache.set(name, gltfLoader.loadAsync(`./models/${name}.glb`).then((gltf) => gltf.scene).catch((err) => {
+    modelCache.set(name, gltfLoader.loadAsync(`./models/${name}.glb`).then((gltf) => decorateModel(gltf.scene)).catch((err) => {
       console.warn('[map3d] model load failed:', name, err);
       return null;
     }));
@@ -94,6 +127,13 @@ const state = {
   models: {},
   buildToken: 0,
   sun: null,
+  dem: null,
+  wm: null,
+  wmGid: null,
+  pads: null,
+  padsGid: null,
+  treeMats: [],
+  waterMats: [],
 };
 
 /* ---------------- 基础工具 ---------------- */
@@ -104,7 +144,58 @@ function hash2(x, z) {
   return s - Math.floor(s);
 }
 
-function heightAt(g, x, z) {
+/* ---------------- DEM 高程（AWS Terrain Tiles，PNG 16bit 编码） ---------------- */
+const DEM_CACHE = new Map();
+function loadDem(g) {
+  if (!g.dem || !g.dem.url) return Promise.resolve(null);
+  if (!DEM_CACHE.has(g.dem.url)) {
+    DEM_CACHE.set(g.dem.url, new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const n = g.dem.n;
+          const cv = document.createElement('canvas');
+          cv.width = n + 1; cv.height = n + 1;
+          const cx = cv.getContext('2d', { willReadFrequently: true });
+          cx.drawImage(img, 0, 0, n + 1, n + 1);
+          const px = cx.getImageData(0, 0, n + 1, n + 1).data;
+          const data = new Float32Array((n + 1) * (n + 1));
+          const sc = g.dem.scale || 0.5;
+          for (let i = 0; i < data.length; i++) data[i] = (px[i * 4] * 256 + px[i * 4 + 1]) * sc;
+          resolve({ data, n });
+        } catch (err) {
+          console.warn('[map3d] dem decode failed', err);
+          resolve(null);
+        }
+      };
+      img.onerror = () => { console.warn('[map3d] dem load failed', g.dem.url); resolve(null); };
+      img.src = g.dem.url;
+    }));
+  }
+  return DEM_CACHE.get(g.dem.url);
+}
+
+function demElev(x, z) {
+  const d = state.dem;
+  if (!d) return null;
+  const fx = clamp((x - d.minX) / (d.maxX - d.minX), 0, 1) * d.n;
+  const fz = clamp((z - d.minZ) / (d.maxZ - d.minZ), 0, 1) * d.n;
+  const i = Math.min(d.n - 1, Math.floor(fx));
+  const j = Math.min(d.n - 1, Math.floor(fz));
+  const tx = fx - i, tz = fz - j, w = d.n + 1;
+  const a = d.data[j * w + i], b = d.data[j * w + i + 1];
+  const c = d.data[(j + 1) * w + i], e = d.data[(j + 1) * w + i + 1];
+  return a + (b - a) * tx + (c - a) * tz + (a - b - c + e) * tx * tz;
+}
+
+function baseHeightAt(g, x, z) {
+  const el = demElev(x, z);
+  if (el != null) {
+    const dm = el - (g.baseElev ?? 48);
+    const k = g.vexag ?? 1;
+    // 低处（10 米以内）近真实比例，高处按 vexag 放大，避免平原被过度夸张
+    return LAND_Y + (Math.max(0, Math.min(dm, 10)) + Math.max(0, dm - 10) * k) / 10;
+  }
   let h = 0;
   const peaks = g.peaksLocal || [];
   for (const p of peaks) {
@@ -114,10 +205,90 @@ function heightAt(g, x, z) {
     if (v > h) h = v;
   }
   let rel = (h * (g.vexag || 1)) / 10;
-  // 自然起伏：丘陵高度越大起伏越明显；平地只保留极轻纹理
   const n = Math.sin(x * 0.21 + z * 0.17) * 0.5 + Math.sin(x * 0.47 - z * 0.33) * 0.28 + (hash2(x * 0.73, z * 0.61) - 0.5) * 0.5;
   rel += Math.max(0, n) * Math.min(1.15, rel * 0.12 + 0.035);
   return LAND_Y + Math.max(0, rel);
+}
+
+function waterPolys(g) {
+  if (!state.wm || state.wmGid !== g.id) {
+    state.wm = (g.water || []).filter((w) => w.pts && w.pts.length > 2).map((w) => {
+      const xs = w.pts.map((p) => p[0]);
+      const zs = w.pts.map((p) => p[1]);
+      return { pts: w.pts, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+    });
+    state.wmGid = g.id;
+  }
+  return state.wm;
+}
+
+function segDist(x, z, a, b) {
+  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const L2 = dx * dx + dz * dz;
+  if (!L2) return Math.hypot(x - a[0], z - a[1]);
+  const t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / L2, 0, 1);
+  return Math.hypot(x - (a[0] + t * dx), z - (a[1] + t * dz));
+}
+
+// 湖底下挖 + 岸线过渡：避免山体高斯/真实地形盖住水面
+function carvesWater(g, x, z, h) {
+  const wy = g.waterLevel ?? WATER_Y;
+  const band = g.shoreBand ?? 3.0;
+  let out = h;
+  for (const w of waterPolys(g)) {
+    if (x < w.minX - band || x > w.maxX + band || z < w.minZ - band || z > w.maxZ + band) continue;
+    if (pointInPoly(x, z, w.pts)) return Math.min(out, wy - 0.55);
+    let d = Infinity;
+    for (let i = 0, j = w.pts.length - 1; i < w.pts.length; j = i++) {
+      const dd = segDist(x, z, w.pts[j], w.pts[i]);
+      if (dd < d) d = dd;
+    }
+    const lim = wy - 0.05;
+    if (d < band && out > lim) {
+      const t = d / band;
+      out = lim + (out - lim) * t * t * (3 - 2 * t);
+    }
+  }
+  return out;
+}
+
+// 建筑基址整平：把建筑半径内的地形压平到台基高程，自然形成台地
+function padsFor(g) {
+  if (!state.pads || state.padsGid !== g.id) {
+    const arr = [];
+    for (const lm of g.landmarks || []) {
+      if (!lm || ['peak', 'water', 'bridge', 'spring', 'park'].includes(lm.type)) continue;
+      const n = MODEL_FOR_ID[lm.id];
+      let r = 3.0;
+      if (n === 'foxiangge') r = 4.4;
+      else if (n === 'paiyundian') r = 4.2;
+      else if (n === 'yufengta') r = 2.8;
+      else if (n === 'donggongmen') r = 3.4;
+      else if (n === 'xiangshansi') r = 4.4;
+      else if (lm.type === 'temple') r = 3.6;
+      arr.push({ x: lm.x, z: lm.z, r, y: baseHeightAt(g, lm.x, lm.z) });
+    }
+    state.pads = arr;
+    state.padsGid = g.id;
+  }
+  return state.pads;
+}
+
+function applyPad(g, x, z, h) {
+  for (const p of padsFor(g)) {
+    const dx = x - p.x, dz = z - p.z;
+    if (dx > p.r || dx < -p.r || dz > p.r || dz < -p.r) continue;
+    const d = Math.hypot(dx, dz);
+    if (d < p.r) {
+      const t = d / p.r;
+      h = p.y + (h - p.y) * t * t * (3 - 2 * t);
+    }
+  }
+  return h;
+}
+
+function heightAt(g, x, z) {
+  return carvesWater(g, x, z, applyPad(g, x, z, baseHeightAt(g, x, z)));
 }
 
 function setColorAttr(geo, colors) {
@@ -357,8 +528,11 @@ function buildTerrain(g, world) {
   const cHigh = new THREE.Color(pal.high);
   const cFA = new THREE.Color(pal.fA);
   const cFB = new THREE.Color(pal.fB);
+  const cMud = new THREE.Color('#55695f');
+  const cSand = new THREE.Color('#cbbd98');
   const c = new THREE.Color();
   const c2 = new THREE.Color();
+  const wy = g.waterLevel ?? WATER_Y;
   const heights = new Float32Array(pos.count);
   let maxH = 1;
   for (let i = 0; i < pos.count; i++) {
@@ -375,6 +549,15 @@ function buildTerrain(g, world) {
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
+    let wet = false;
+    for (const w of waterPolys(g)) {
+      if (x >= w.minX && x <= w.maxX && z >= w.minZ && z <= w.maxZ && pointInPoly(x, z, w.pts)) { wet = true; break; }
+    }
+    if (wet) {
+      c.copy(cMud);
+      colors.push(c.r, c.g, c.b);
+      continue;
+    }
     const t = clamp((heights[i] - LAND_Y) / span, 0, 1);
     if (t < 0.45) c.copy(cLow).lerp(cMid, t / 0.45);
     else c.copy(cMid).lerp(cHigh, (t - 0.45) / 0.55);
@@ -388,6 +571,15 @@ function buildTerrain(g, world) {
     }
     const n = (hash2(x * 0.7, z * 0.6) - 0.5) * 0.1;
     c.offsetHSL(0, 0, n);
+    // 岸线沙洲（仅贴近水面的岸带）
+    if (heights[i] < wy + 0.22) {
+      for (const w of waterPolys(g)) {
+        if (x >= w.minX - 3 && x <= w.maxX + 3 && z >= w.minZ - 3 && z <= w.maxZ + 3) {
+          c.lerp(cSand, 0.6 * (1 - clamp((heights[i] - wy) / 0.22, 0, 1)));
+          break;
+        }
+      }
+    }
     colors.push(c.r, c.g, c.b);
   }
   setColorAttr(geo, colors);
@@ -398,7 +590,7 @@ function buildTerrain(g, world) {
   world.add(mesh);
 
   // 远处地面（避免边缘露底）
-  const far = new THREE.Mesh(new THREE.PlaneGeometry(3600, 3600), new THREE.MeshStandardMaterial({ color: new THREE.Color('#c9bd9f'), roughness: 1 }));
+  const far = new THREE.Mesh(new THREE.PlaneGeometry(3600, 3600), new THREE.MeshStandardMaterial({ color: new THREE.Color('#b4bd93'), roughness: 1 }));
   far.rotation.x = -Math.PI / 2;
   far.position.set((minX + maxX) / 2, 0.0, (minZ + maxZ) / 2);
   world.add(far);
@@ -408,9 +600,10 @@ function buildTerrain(g, world) {
 
 function buildBackdrop(g, world, cx, cz, span) {
   // 远山剪影两圈：柔和、雾化，像沙盘远处的西山
+  // 半径须大于地形半对角线（≈0.71×span），否则山环会切进地形
   const layers = [
-    { r: span * 0.55, h0: 6.5, h1: 17, color: '#8ea295', phase: 0.7, op: 1 },
-    { r: span * 0.70, h0: 10, h1: 26, color: '#a7b9ac', phase: 2.3, op: 1 },
+    { r: span * 0.95, h0: 8, h1: 21, color: '#8ea295', phase: 0.7, op: 1 },
+    { r: span * 1.28, h0: 12, h1: 32, color: '#a7b9ac', phase: 2.3, op: 1 },
   ];
   const segs = 160;
   for (const L of layers) {
@@ -528,10 +721,21 @@ function buildWater(g, world) {
   }
 }
 
-function polyLoop(points, y, color, dashed = false, opacity = 0.9) {
-  const pts = points.map(([x, z]) => new THREE.Vector3(x, y, z));
-  if (pts.length < 2) return null;
-  const geo = new THREE.BufferGeometry().setFromPoints([...pts, pts[0]]);
+function drapeLine(g, pts, yOff, color, dashed = false, opacity = 0.9) {
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const steps = Math.max(1, Math.ceil(len / 1.6));
+    for (let k = 0; k < steps; k++) {
+      const t = k / steps;
+      const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
+      out.push(new THREE.Vector3(x, heightAt(g, x, z) + yOff, z));
+    }
+  }
+  if (out.length < 2) return null;
+  out.push(out[0].clone());
+  const geo = new THREE.BufferGeometry().setFromPoints(out);
   const mat = dashed
     ? new THREE.LineDashedMaterial({ color: new THREE.Color(color), dashSize: 1.4, gapSize: 0.9, transparent: true, opacity })
     : new THREE.LineBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity });
@@ -540,23 +744,46 @@ function polyLoop(points, y, color, dashed = false, opacity = 0.9) {
   return line;
 }
 
+function drapeFill(g, pts, color, opacity) {
+  const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
+  const step = Math.max(2, Math.max(maxX - minX, maxZ - minZ) / 44);
+  const nx = Math.ceil((maxX - minX) / step), nz = Math.ceil((maxZ - minZ) / step);
+  const grid = [];
+  for (let j = 0; j <= nz; j++) {
+    grid.push([]);
+    for (let i = 0; i <= nx; i++) {
+      const x = minX + (maxX - minX) * i / nx, z = minZ + (maxZ - minZ) * j / nz;
+      grid[j].push(pointInPoly(x, z, pts) ? [x, heightAt(g, x, z) + 0.06, z] : null);
+    }
+  }
+  const pos = [];
+  for (let j = 0; j < nz; j++) {
+    for (let i = 0; i < nx; i++) {
+      const a = grid[j][i], b = grid[j][i + 1], c = grid[j + 1][i], d = grid[j + 1][i + 1];
+      if (!a || !b || !c || !d) continue;
+      pos.push(...a, ...c, ...b, ...b, ...c, ...d);
+    }
+  }
+  if (!pos.length) return null;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+    color: new THREE.Color(color), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
+  }));
+}
+
 function buildBoundaries(g, world) {
   const b = g.boundary;
   if (b && b.pts && b.pts.length > 2) {
-    // 半透明历史范围面
-    const shape = new THREE.Shape();
-    b.pts.forEach(([x, z], i) => { if (i === 0) shape.moveTo(x, -z); else shape.lineTo(x, -z); });
-    shape.closePath();
-    const fillGeo = new THREE.ShapeGeometry(shape);
-    fillGeo.rotateX(-Math.PI / 2);
-    const fill = new THREE.Mesh(fillGeo, new THREE.MeshBasicMaterial({ color: 0xb58c46, transparent: true, opacity: 0.1, depthWrite: false }));
-    fill.position.y = 0.2;
-    world.add(fill);
-    const line = polyLoop(b.pts, 0.24, '#a8833f', true, 0.95);
+    const fill = drapeFill(g, b.pts, 0xb58c46, 0.12);
+    if (fill) world.add(fill);
+    const line = drapeLine(g, b.pts, 0.1, '#a8833f', true, 0.95);
     if (line) world.add(line);
   }
   if (g.parkBoundary && g.parkBoundary.length > 2) {
-    const line = polyLoop(g.parkBoundary, 0.2, '#5e7d55', false, 0.65);
+    const line = drapeLine(g, g.parkBoundary, 0.08, '#5e7d55', false, 0.65);
     if (line) world.add(line);
   }
 }
@@ -568,14 +795,14 @@ function buildPath(g, world) {
   for (let i = 0; i < pts.length - 1; i++) {
     const [x0, z0] = pts[i];
     const [x1, z1] = pts[i + 1];
-    const steps = Math.max(4, Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.4));
+    const steps = Math.max(4, Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.8));
     for (let k = 0; k < steps; k++) {
       const t = k / steps;
       samples.push([x0 + (x1 - x0) * t, z0 + (z1 - z0) * t]);
     }
   }
   samples.push(pts[pts.length - 1]);
-  const half = 0.42;
+  const half = 0.34;
   const pos = [];
   const idx = [];
   const wy = g.waterLevel ?? WATER_Y;
@@ -586,7 +813,7 @@ function buildPath(g, world) {
     const len = Math.hypot(dx, dz) || 1;
     const nx = -dz / len, nz = dx / len;
     const [x, z] = samples[i];
-    const y = Math.max(heightAt(g, x, z) + 0.06, wy + 0.09);
+    const y = Math.max(heightAt(g, x, z) + 0.13, wy + 0.1);
     pos.push(x + nx * half, y, z + nz * half, x - nx * half, y, z - nz * half);
     if (i < samples.length - 1) {
       const k = i * 2;
@@ -597,14 +824,14 @@ function buildPath(g, world) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setIndex(idx);
   geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: new THREE.Color('#d9cba6'), roughness: 0.95, side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: new THREE.Color('#b3a17a'), roughness: 1.0, side: THREE.DoubleSide }));
   mesh.receiveShadow = true;
   world.add(mesh);
 }
 
 function makeBuilding(lm, g) {
   const x = lm.x, z = lm.z;
-  let y = heightAt(g, x, z);
+  let y = lm.type === 'peak' ? baseHeightAt(g, x, z) : heightAt(g, x, z);
   const waterY = g.waterLevel ?? WATER_Y;
   const modelName = MODEL_FOR_ID[lm.id];
   const src = modelName ? state.models[modelName] : null;
@@ -761,7 +988,7 @@ function buildTrees(g, world) {
       const scale = (0.6 + rng() * 0.85) * (conifer ? 0.85 : 1);
       const trunkH = (0.5 + rng() * 0.55) * scale * (conifer ? 0.8 : 1);
       trees.push({
-        x, z, y: h,
+        x, z, y: h - 0.25 * scale,
         trunkH,
         crownR: (0.46 + rng() * 0.46) * scale * (conifer ? 0.62 : 1),
         crownY: conifer ? 0.95 : 0.6,
@@ -791,13 +1018,28 @@ function buildTrees(g, world) {
         if (inWater(x, z) || nearLandmark(x, z)) continue;
         const h = heightAt(g, x, z);
         const scale = 0.7 + rng() * 0.55;
-        trees.push({ x, z, y: h, trunkH: 0.75 * scale, crownR: 0.62 * scale, crownY: 0.72, sy: 1.12, rot: rng() * 6.28, color: wc });
+        trees.push({ x, z, y: h - 0.18 * scale, trunkH: 0.75 * scale, crownR: 0.62 * scale, crownY: 0.72, sy: 1.12, rot: rng() * 6.28, color: wc });
       }
     }
   }
 
   const [treeGeo, trunkGeo] = getTreeGeos();
   const canopyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0 });
+  // 树冠微风摆动：按实例位置给相位，树梢摆幅大于根部
+  canopyMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = { value: 0 };
+    canopyMat.userData.shader = shader;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        float swayK = smoothstep(0.15, 1.25, position.y);
+        float swayPh = instanceMatrix[3].x * 0.13 + instanceMatrix[3].z * 0.11;
+        transformed.x += sin(uTime * 1.25 + swayPh) * 0.10 * swayK;
+        transformed.z += cos(uTime * 1.05 + swayPh * 1.3) * 0.07 * swayK;
+      `);
+  };
+  canopyMat.customProgramCacheKey = () => 'sswy-tree-wind';
+  state.treeMats = [canopyMat];
   const trunkMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#6a4b36'), roughness: 0.96, metalness: 0 });
   const n = trees.length;
   const canopy = new THREE.InstancedMesh(treeGeo, canopyMat, n);
@@ -846,7 +1088,7 @@ function makeLabel(text, cls, onClick, aria) {
 
 const LABEL_OFFSETS = {
   xianglufeng: [15, 0.2],
-  wanshoushan: [-11, 1.8],
+  wanshoushan: [-9.5, 2.1],
   yuquanshan: [-6, 0.9],
   paiyundian: [-1, -0.2],
   enyousi: [-1.5, 1.6],
@@ -855,13 +1097,15 @@ const LABEL_OFFSETS = {
   jiujingsanshi: [-3.5, 1.2],
   xihuayuan: [0, 0.8],
   yufengta: [0, 0.6],
-  foxiangge: [1.5, 1.0],
+  foxiangge: [6.5, 1.5],
   donggongmen_xs: [0, 0.4],
 };
 
 function buildLandmarks(g, world) {
   const labels = [];
+  const lmNames = new Set();
   for (const lm of g.landmarks || []) {
+    lmNames.add(lm.name);
     let anchorY = heightAt(g, lm.x, lm.z) + 0.6;
     let anchorX = lm.x;
     let anchorZ = lm.z;
@@ -887,6 +1131,7 @@ function buildLandmarks(g, world) {
     labels.push({ el, anchor: new THREE.Vector3(anchorX, anchorY, anchorZ), lm, kind: 'lm' });
   }
   for (const w of g.waterLabels || []) {
+    if (lmNames.has(w.name)) continue;
     const el = makeLabel(w.name, 'is-water', null, w.name);
     labels.push({ el, anchor: new THREE.Vector3(w.x, (g.waterLevel ?? WATER_Y) + 0.25, w.z), kind: 'water' });
   }
@@ -966,7 +1211,7 @@ function setCameraForGarden(g) {
     sun.position.set(cx - w * 0.32, dist * 0.62, cz + d * 0.42);
     sun.target.position.set(cx, 0.5, cz);
     sun.target.updateMatrixWorld();
-    const r = Math.max(w, d) * 0.65;
+    const r = Math.max(w, d) + 26;
     const sc = sun.shadow.camera;
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r;
     sc.near = 10; sc.far = dist * 3.2;
@@ -1020,10 +1265,22 @@ async function buildGarden(gid) {
   const g = DATA.gardens[gid];
   if (!g) return;
   const token = ++state.buildToken;
-  await preloadModelsFor(g);
+  const [, dem] = await Promise.all([preloadModelsFor(g), loadDem(g)]);
   if (token !== state.buildToken) return;
   state.gid = gid;
   state.g = g;
+  if (dem) {
+    const ex = g.extent;
+    const m = g.dem.margin ?? 42;
+    state.dem = { ...dem, minX: ex.minX - m, maxX: ex.maxX + m, minZ: ex.minZ - m, maxZ: ex.maxZ + m };
+  } else {
+    state.dem = null;
+  }
+  state.wm = null;
+  state.wmGid = null;
+  state.pads = null;
+  state.padsGid = null;
+  state.treeMats = [];
   clearCard();
   // remove labels
   state.labels.forEach((l) => l.el.remove());
@@ -1079,6 +1336,9 @@ function animate() {
   const t = state.clock.getElapsedTime();
   if (state.waterMats) {
     for (const m of state.waterMats) m.uniforms.uTime.value = t;
+  }
+  if (state.treeMats) {
+    for (const m of state.treeMats) if (m.userData.shader) m.userData.shader.uniforms.uTime.value = t;
   }
   state.controls.update();
   state.renderer.render(state.scene, state.camera);
@@ -1137,27 +1397,71 @@ function initUI() {
 
 function makeSkyTexture() {
   const c = document.createElement('canvas');
-  c.width = 32; c.height = 256;
+  c.width = 64; c.height = 512;
   const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, '#b9d0dd');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#a9c6d8');
   g.addColorStop(0.42, '#dfe3d6');
   g.addColorStop(0.72, '#f0e2c6');
   g.addColorStop(1, '#ead8b8');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 32, 256);
+  ctx.fillRect(0, 0, 64, 512);
+  // 轻微抖动，消除 8bit 渐变色带
+  const im = ctx.getImageData(0, 0, 64, 512);
+  const d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const nz = (Math.random() - 0.5) * 3;
+    d[i] = clamp(d[i] + nz, 0, 255);
+    d[i + 1] = clamp(d[i + 1] + nz, 0, 255);
+    d[i + 2] = clamp(d[i + 2] + nz, 0, 255);
+  }
+  ctx.putImageData(im, 0, 0);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+function makeEnvTexture(renderer) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, '#86aac8');
+  g.addColorStop(0.42, '#d6ddd2');
+  g.addColorStop(0.52, '#f3e3c6');
+  g.addColorStop(0.64, '#b9a98a');
+  g.addColorStop(1, '#6d6452');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 128);
+  const rg = ctx.createRadialGradient(72, 40, 1, 72, 40, 40);
+  rg.addColorStop(0, 'rgba(255,238,196,1)');
+  rg.addColorStop(0.35, 'rgba(255,232,180,0.55)');
+  rg.addColorStop(1, 'rgba(255,232,180,0)');
+  ctx.fillStyle = rg;
+  ctx.fillRect(20, 0, 110, 90);
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromEquirectangular(tex).texture;
+  tex.dispose();
+  pmrem.dispose();
+  return env;
 }
 
 function main() {
   state.renderer = initRenderer();
   state.scene = new THREE.Scene();
   state.scene.background = makeSkyTexture();
+  try {
+    state.scene.environment = makeEnvTexture(state.renderer);
+    state.scene.environmentIntensity = 0.45;
+  } catch (err) {
+    console.warn('[map3d] env map failed', err);
+  }
   state.camera = new THREE.PerspectiveCamera(42, stage.clientWidth / Math.max(1, stage.clientHeight), 0.5, 4000);
 
-  const hemi = new THREE.HemisphereLight(0xe4eef5, 0x6f6549, 0.95);
+  const hemi = new THREE.HemisphereLight(0xe4eef5, 0x6f6549, 0.55);
   state.scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffdfae, 2.55);
   sun.position.set(180, 260, 120);
