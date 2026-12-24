@@ -34,6 +34,19 @@ const card = {
 const btnRotate = document.getElementById('btn-rotate');
 const btnLabels = document.getElementById('btn-labels');
 const btnReset = document.getElementById('btn-reset');
+const loadingEl = document.getElementById('loading');
+const loadingText = document.getElementById('loading-text');
+function setLoading(text) {
+  if (!loadingEl) return;
+  loadingEl.hidden = false;
+  loadingEl.classList.remove('is-out');
+  if (loadingText && text) loadingText.textContent = text;
+}
+function hideLoading() {
+  if (!loadingEl) return;
+  loadingEl.classList.add('is-out');
+  setTimeout(() => { if (loadingEl.classList.contains('is-out')) loadingEl.hidden = true; }, 380);
+}
 
 const prefersReduced = typeof window.matchMedia === 'function'
   && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,7 +105,7 @@ function loadModel(name) {
   }
   return modelCache.get(name);
 }
-async function preloadModelsFor(g) {
+async function loadModelsFor(g) {
   const names = new Set();
   for (const lm of g.landmarks || []) {
     const n = MODEL_FOR_ID[lm.id];
@@ -101,7 +114,7 @@ async function preloadModelsFor(g) {
   const pairs = await Promise.all([...names].map(async (n) => [n, await loadModel(n)]));
   const map = {};
   for (const [n, sc] of pairs) if (sc) map[n] = sc;
-  state.models = map;
+  return map;
 }
 const WATER_Y = 0.28;
 const LAND_Y = 0.12;
@@ -617,13 +630,14 @@ function buildTerrain(g, world) {
     }
     const n = (hash2(x * 0.7, z * 0.6) - 0.5) * 0.1;
     c.offsetHSL(0, 0, n);
-    // 陡坡露岩土
-    const eg = 1.2;
-    const slope = Math.hypot(heightAt(g, x + eg, z) - heightAt(g, x - eg, z), heightAt(g, x, z + eg) - heightAt(g, x, z - eg)) / (2 * eg);
+    // 陡坡露岩土（用已采样的高度网格求坡，避免重复 heightAt）
+    const cols = N + 1;
+    const col = i % cols, row = (i / cols) | 0;
+    const hc = (cc, rr) => heights[clamp(rr, 0, N) * cols + clamp(cc, 0, N)];
+    const slope = Math.hypot((hc(col + 1, row) - hc(col - 1, row)) / (2 * (W / N)), (hc(col, row + 1) - hc(col, row - 1)) / (2 * (D / N)));
     if (slope > 0.4) c.lerp(cRock, Math.min(0.62, (slope - 0.4) * 0.85));
     // 谷地/山脚轻微压暗，增加起伏层次
-    const eg2 = 2.0;
-    const avgN = (heightAt(g, x + eg2, z) + heightAt(g, x - eg2, z) + heightAt(g, x, z + eg2) + heightAt(g, x, z - eg2)) / 4;
+    const avgN = (hc(col + 1, row) + hc(col - 1, row) + hc(col, row + 1) + hc(col, row - 1)) / 4;
     const ao = clamp(1 - Math.max(0, avgN - heights[i]) * 0.24, 0.78, 1);
     c.multiplyScalar(ao);
     // 岸线沙洲（仅贴近水面的岸带）
@@ -750,7 +764,7 @@ function buildWater(g, world) {
     transparent: false, depthWrite: true,
   });
   state.waterMats.push(waterMat);
-  const bankMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#d8cfbc'), roughness: 0.9, metalness: 0 });
+  const bankMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#c8bfa6'), roughness: 0.95, metalness: 0 });
   for (const w of g.water || []) {
     if (!w.pts || w.pts.length < 3) continue;
     const shape = new THREE.Shape();
@@ -1040,6 +1054,125 @@ function getTreeGeos() {
   return [TREE_GEO, TRUNK_GEO, CONIFER_GEO];
 }
 
+
+let REED_GEO = null;
+function getReedGeo() {
+  if (REED_GEO) return REED_GEO;
+  const blades = [];
+  let sd = 77;
+  const rr = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < 5; i++) {
+    const g = new THREE.ConeGeometry(0.035, 1, 4, 1, false).toNonIndexed();
+    g.translate(0, 0.5, 0);
+    g.rotateZ((rr() - 0.5) * 0.55);
+    g.rotateX((rr() - 0.5) * 0.5);
+    g.translate((rr() - 0.5) * 0.22, 0, (rr() - 0.5) * 0.22);
+    if (g.attributes.uv) g.deleteAttribute('uv');
+    g.deleteAttribute('normal');
+    blades.push(g);
+  }
+  REED_GEO = mergeGeometries(blades, false);
+  REED_GEO.computeVertexNormals();
+  return REED_GEO;
+}
+
+// 湖岸荷叶与芦苇：沿水面边界向内偏移撒点
+function buildShorePlants(g, world) {
+  if (!g.water || !g.water.length) return;
+  const wy = g.waterLevel ?? WATER_Y;
+  const mobile = typeof window !== 'undefined' && window.innerWidth < 800;
+  const rng = mulberry32((g.id.length + 11) * 9173 + 3);
+  const pads = [];
+  const reeds = [];
+  const padCols = ['#4f7a44', '#5f8b4c', '#6f9857', '#7aa25e'].map((c) => new THREE.Color(c));
+  const reedCols = ['#8d9a58', '#a7a060', '#b7a869'].map((c) => new THREE.Color(c));
+  for (const w of waterPolys(g)) {
+    const pts = w.pts;
+    let area = 0, cx = 0, cz = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      area += a[0] * b[1] - b[0] * a[1];
+      cx += a[0]; cz += a[1];
+    }
+    area = Math.abs(area) / 2;
+    if (area < 140) continue;
+    cx /= pts.length; cz /= pts.length;
+    const segs = [];
+    let total = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      total += len;
+      segs.push({ a, b, t: total });
+    }
+    const pick = () => {
+      const r = rng() * total;
+      let i = 0;
+      while (i < segs.length - 1 && segs[i].t < r) i++;
+      const seg = segs[i];
+      const u = rng();
+      return [seg.a[0] + (seg.b[0] - seg.a[0]) * u, seg.a[1] + (seg.b[1] - seg.a[1]) * u];
+    };
+    const k = mobile ? 0.5 : 1;
+    const nPad = Math.round(clamp(area * 0.03, 24, 260) * k);
+    for (let i = 0; i < nPad; i++) {
+      const [px, pz] = pick();
+      const dx = cx - px, dz = cz - pz;
+      const L = Math.hypot(dx, dz) || 1;
+      const off = 0.6 + rng() * 3.0;
+      const x = px + dx / L * off, z = pz + dz / L * off;
+      if (!pointInPoly(x, z, pts)) continue;
+      pads.push({ x, z, r: 0.2 + rng() * 0.24, rot: rng() * 6.28, col: padCols[Math.floor(rng() * padCols.length)] });
+    }
+    const nReed = Math.round(clamp(area * 0.016, 12, 150) * k);
+    for (let i = 0; i < nReed; i++) {
+      const [px, pz] = pick();
+      const dx = cx - px, dz = cz - pz;
+      const L = Math.hypot(dx, dz) || 1;
+      const off = 0.15 + rng() * 0.75;
+      const x = px + dx / L * off, z = pz + dz / L * off;
+      if (!pointInPoly(x, z, pts)) continue;
+      reeds.push({ x, z, h: 0.45 + rng() * 0.45, w: 0.75 + rng() * 0.5, rot: rng() * 6.28, col: reedCols[Math.floor(rng() * reedCols.length)] });
+    }
+  }
+  const dummy = new THREE.Object3D();
+  if (pads.length) {
+    const pg = new THREE.CircleGeometry(1, 7);
+    pg.rotateX(-Math.PI / 2);
+    const pm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
+    const mesh = new THREE.InstancedMesh(pg, pm, pads.length);
+    pads.forEach((p, i) => {
+      dummy.position.set(p.x, wy + 0.035, p.z);
+      dummy.rotation.set(0, p.rot, 0);
+      dummy.scale.set(p.r, 1, p.r);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+      mesh.setColorAt(i, p.col);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.frustumCulled = false;
+    world.add(mesh);
+  }
+  if (reeds.length) {
+    const rg = getReedGeo();
+    const rm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0 });
+    const mesh = new THREE.InstancedMesh(rg, rm, reeds.length);
+    reeds.forEach((r, i) => {
+      dummy.position.set(r.x, wy + 0.02, r.z);
+      dummy.rotation.set(0, r.rot, 0);
+      dummy.scale.set(r.w, r.h, r.w);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+      mesh.setColorAt(i, r.col);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.frustumCulled = false;
+    world.add(mesh);
+  }
+}
+
 function buildTrees(g, world) {
   const mobile = typeof window !== 'undefined' && window.innerWidth < 800;
   const counts = { jingyiyuan: 7200, qingyiyuan: 10000, jingmingyuan: 3600, changchunyuan: 3500 };
@@ -1228,7 +1361,7 @@ const LABEL_OFFSETS = {
   donggongmen_xs: [0, 0.4],
 };
 
-function buildLandmarks(g, world) {
+function buildLandmarks(g, world, onlyStatic = false) {
   const labels = [];
   const lmNames = new Set();
   for (const lm of g.landmarks || []) {
@@ -1241,6 +1374,16 @@ function buildLandmarks(g, world) {
     if (gone) cls = 'is-gone';
     if (lm.type === 'peak') cls = 'is-terrain';
     if (lm.type === 'water') cls = 'is-water';
+    if (onlyStatic) {
+      if (MODEL_FOR_ID[lm.id]) continue;
+      if (lm.type === 'peak') anchorY = heightAt(g, lm.x, lm.z) + 0.35;
+      else if (lm.type === 'water') anchorY = (g.waterLevel ?? WATER_Y) + 0.2;
+      const offS = LABEL_OFFSETS[lm.id];
+      if (offS) { anchorX += offS[0]; anchorY += offS[1]; }
+      const elS = makeLabel(lm.name, cls, () => selectLandmark(lm, elS, g), `${lm.name} · ${lm.status || ''}`);
+      labels.push({ el: elS, anchor: new THREE.Vector3(anchorX, anchorY, anchorZ), lm, kind: 'lm' });
+      continue;
+    }
     const mesh = makeBuilding(lm, g);
     if (mesh) {
       world.add(mesh);
@@ -1394,7 +1537,8 @@ async function buildGarden(gid) {
   const g = DATA.gardens[gid];
   if (!g) return;
   const token = ++state.buildToken;
-  const [, dem] = await Promise.all([preloadModelsFor(g), loadDem(g)]);
+  setLoading('加载高程与地形…');
+  const dem = await loadDem(g);
   if (token !== state.buildToken) return;
   state.gid = gid;
   state.g = g;
@@ -1410,8 +1554,8 @@ async function buildGarden(gid) {
   state.pads = null;
   state.padsGid = null;
   state.treeMats = [];
+  state.models = {};
   clearCard();
-  // remove labels
   state.labels.forEach((l) => l.el.remove());
   state.labels = [];
   state.waterMats = [];
@@ -1420,17 +1564,31 @@ async function buildGarden(gid) {
   const world = new THREE.Group();
   state.world = world;
   state.scene.add(world);
+  // 模型并行加载；地形/水系/树海先构建并渲染，建筑与完整标注随后补上
+  const modelP = loadModelsFor(g);
 
   buildTerrain(g, world);
   buildWater(g, world);
+  buildShorePlants(g, world);
   buildTrees(g, world);
   buildBoundaries(g, world);
   buildPath(g, world);
-  buildLandmarks(g, world);
-
+  buildLandmarks(g, world, true);
   setCameraForGarden(g);
   updatePanel(g);
   applyLabelsVisibility();
+  setLoading('加载建筑模型…');
+
+  const models = await modelP;
+  if (token !== state.buildToken) return;
+  state.models = models;
+  state.labels.forEach((l) => l.el.remove());
+  state.labels = [];
+  buildLandmarks(g, world, false);
+  applyLabelsVisibility();
+  // 模型就绪后再让阴影贴图精确覆盖一次
+  if (state.sun) state.sun.shadow.needsUpdate = true;
+  hideLoading();
 }
 
 function applyLabelsVisibility() {
