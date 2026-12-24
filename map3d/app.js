@@ -62,6 +62,17 @@ const MODEL_FOR_ID = {
 };
 const MODEL_SCALE = { default: 0.24, shiqikongqiao: 0.18, paiyundian: 0.14, xiangshansi: 0.19, donggongmen: 0.17, shanchumen: 0.36, jiujingsanshi: 0.21, qinzhengdian: 0.2, jianxinzhai: 0.17, temple: 0.17, enyousi: 0.34, enmusi: 0.34 };
 const MODEL_ROT = {};
+const RESTORE_FOR_ID = {
+  foxiangge: 'foxiangge', paiyundian: 'paiyundian', shiqikongqiao: 'shiqikongqiao', donggongmen: 'donggongmen',
+  yufengta: 'yufengta', yuquanbaotu: 'yuquanbaotu', dongyuemiao: 'temple',
+  xiangshansi: 'xiangshansi', qinzhengdian: 'qinzhengdian', jianxinzhai: 'jianxinzhai', donggongmen_xs: 'xiangshangate',
+  enyousi: 'enyousi', enmusi: 'enmusi', jiujingsanshi: 'jiujingsanshi', xihuayuan: 'xihuayuan',
+};
+const RESTORE_TIER = {
+  foxiangge: 'B', paiyundian: 'B', shiqikongqiao: 'B', donggongmen: 'B', yufengta: 'B', yuquanbaotu: 'C', temple: 'C',
+  xiangshansi: 'C', qinzhengdian: 'C', jianxinzhai: 'B', xiangshangate: 'B', enyousi: 'A', enmusi: 'A',
+  jiujingsanshi: 'C', xihuayuan: 'C',
+};
 const gltfLoader = new GLTFLoader();
 gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 const modelCache = new Map();
@@ -149,6 +160,7 @@ const state = {
   padsGid: null,
   treeMats: [],
   waterMats: [],
+  pendingLm: null,
 };
 
 /* ---------------- 基础工具 ---------------- */
@@ -1439,11 +1451,28 @@ function selectLandmark(lm, el, g) {
     span.textContent = s;
     card.src.appendChild(span);
   });
+  const rbox = document.getElementById('lm-restore');
+  if (rbox) {
+    const rid = RESTORE_FOR_ID[lm.id];
+    if (rid) {
+      rbox.hidden = false;
+      const rimg = document.getElementById('lm-restore-img');
+      rimg.src = `../assets/restore/ai/${rid}-760.webp`;
+      rimg.alt = `${lm.name} AI 考据复原图`;
+      document.getElementById('lm-restore-title').textContent = `${lm.name} · AI 复原图册`;
+      document.getElementById('lm-restore-tier').textContent = `依据 ${RESTORE_TIER[rid] || ''} 级 · 千问图生图`;
+      document.getElementById('lm-restore-link').href = `../restoration/#${rid}`;
+    } else {
+      rbox.hidden = true;
+    }
+  }
 }
 
 function clearCard() {
   state.selected = null;
   card.root.hidden = true;
+  const rbox = document.getElementById('lm-restore');
+  if (rbox) rbox.hidden = true;
   state.labels.forEach((l) => l.el.classList.remove('is-active'));
   document.querySelectorAll('.m3-lm-chip.is-active').forEach((x) => x.classList.remove('is-active'));
 }
@@ -1591,6 +1620,12 @@ async function buildGarden(gid) {
   // 模型就绪后再让阴影贴图精确覆盖一次
   if (state.sun) state.sun.shadow.needsUpdate = true;
   hideLoading();
+  if (state.pendingLm) {
+    const lmid = state.pendingLm;
+    state.pendingLm = null;
+    const entry = state.labels.find((l) => l.lm && l.lm.id === lmid);
+    if (entry) selectLandmark(entry.lm, entry.el, g);
+  }
 }
 
 function applyLabelsVisibility() {
@@ -1776,7 +1811,11 @@ function main() {
 
   initUI();
   btnRotate.setAttribute('aria-pressed', String(state.autoRotate));
-  buildGarden(state.gid);
+  const q = new URLSearchParams(window.location.search);
+  const qg = q.get('g');
+  const qlm = q.get('lm');
+  if (qlm) state.pendingLm = qlm;
+  buildGarden(ORDER.includes(qg) ? qg : state.gid);
   animate();
 }
 

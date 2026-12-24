@@ -6,6 +6,16 @@
 <title>小批量复原（五批 20 景）｜三山五园 · 数字复原总站</title>
 <meta name="description" content="三山五园小批量复原五批 20 景：佛香阁、玉峰塔、香山寺、恩佑寺山门、排云殿、十七孔桥、勤政殿、恩慕寺山门、东宫门、见心斋、东岳庙、九经三事殿、玉带桥、知春亭、香山公园东宫门、玉泉趵突、长廊、妙高塔、西花园、景明楼。公开馆藏影像与文献考据、Blender 精模、Cycles 四视图、千问图生图 AI 复原图、热点与依据分层；非考古测绘。">
 <meta name="theme-color" content="#F6F2E9">
+<link rel="canonical" href="https://sanshan-wuyuan.pages.dev/restoration/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="三山五园 · 数字复原总站">
+<meta property="og:title" content="小批量复原（五批 20 景）｜三山五园 · 数字复原总站">
+<meta property="og:description" content="三山五园五批 20 景复原图册：公开馆藏影像与文献考据、Blender 精模、Cycles 渲染、千问图生图 AI 复原图、热点与依据分层；非考古测绘。">
+<meta property="og:url" content="https://sanshan-wuyuan.pages.dev/restoration/">
+<meta property="og:image" content="https://sanshan-wuyuan.pages.dev/assets/restore/og-restoration.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
 <style>
@@ -29,7 +39,12 @@
   .rp-grid { display: grid; gap: 26px; }
   .rp-batch { margin: 10px 0 -8px; font-family: var(--serif); font-size: 22px; font-weight: 500; letter-spacing: .06em; color: var(--ink); display: flex; align-items: center; gap: 10px; }
   .rp-batch::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--red); flex: none; }
-  .rp-card { background: var(--paper-card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); box-shadow: 0 24px 54px -40px rgba(23,20,16,.5); }
+  .rp-card { background: var(--paper-card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); box-shadow: 0 24px 54px -40px rgba(23,20,16,.5); content-visibility: auto; contain-intrinsic-size: auto 760px; scroll-margin-top: 78px; }
+  .rp-card:target { outline: 2px solid var(--red); outline-offset: 3px; }
+  .rp-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+  .rp-jump a { font-family: var(--serif); font-size: 12.5px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-soft); text-decoration: none; background: rgba(255,255,255,.55); }
+  .rp-jump a:hover { border-color: var(--red); color: var(--red-deep); }
+  .rp-batch { scroll-margin-top: 74px; }
   .rp-fig { margin: 0; background: #e9e2d2; display: flex; flex-direction: column; }
   .rp-fig > img { width: 100%; height: 100%; min-height: 280px; aspect-ratio: 1280/840; object-fit: cover; display: block; background: #e9e2d2; }
   .rp-thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 8px; background: var(--paper); border-top: 1px solid var(--line); }
@@ -82,6 +97,7 @@
   <p class="rp-kicker">小批量复原 · 第一至五批 · 2026-12-25</p>
   <h1 class="rp-title" id="rp-title">复原图册</h1>
   <p class="rp-intro" id="rp-intro"></p>
+  <nav class="rp-jump" id="rp-jump" aria-label="批次跳转"></nav>
   <ul class="rp-tiers" id="rp-tiers"></ul>
   <div class="rp-grid" id="rp-grid"></div>
   <noscript><p>本页需要启用 JavaScript 以展示复原图册与依据。</p></noscript>

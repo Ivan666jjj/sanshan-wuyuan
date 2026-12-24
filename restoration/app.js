@@ -16,6 +16,23 @@
     return n;
   }
 
+  var MAP_LM = {
+    foxiangge: 'foxiangge', paiyundian: 'paiyundian', shiqikongqiao: 'shiqikongqiao', donggongmen: 'donggongmen',
+    yufengta: 'yufengta', yuquanbaotu: 'yuquanbaotu', temple: 'dongyuemiao',
+    xiangshansi: 'xiangshansi', qinzhengdian: 'qinzhengdian', jianxinzhai: 'jianxinzhai', xiangshangate: 'donggongmen_xs',
+    enyousi: 'enyousi', enmusi: 'enmusi', jiujingsanshi: 'jiujingsanshi', xihuayuan: 'xihuayuan'
+  };
+  var jump = document.getElementById('rp-jump');
+  if (jump && D.batches) {
+    D.batches.forEach(function (b) {
+      var a = document.createElement('a');
+      a.href = '#batch-' + b.n;
+      var cnt = D.scenes.filter(function (x) { return x.batch === b.n; }).length;
+      a.textContent = '第' + (b.n === 1 ? '一' : b.n === 2 ? '二' : b.n === 3 ? '三' : b.n === 4 ? '四' : '五') + '批 · ' + cnt + ' 景';
+      jump.appendChild(a);
+    });
+  }
+
   (D.tiers || []).forEach(function (t) {
     var li = el('li');
     var head = el('strong');
@@ -124,7 +141,7 @@
 
     var links = el('div', 'rp-links');
     var a1 = el('a', 'rp-link', '在三维舆图中查看 →');
-    a1.href = '../map3d/';
+    a1.href = MAP_LM[s.id] ? ('../map3d/?g=' + s.gardenId + '&lm=' + MAP_LM[s.id]) : '../map3d/';
     var a2 = el('a', 'rp-link', '下载 GLB 模型');
     a2.href = s.model;
     a2.download = s.id + '.glb';
