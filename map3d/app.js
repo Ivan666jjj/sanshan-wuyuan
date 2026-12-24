@@ -6,6 +6,7 @@ import * as THREE from '../demo/growth/vendor/three.module.js';
 import { OrbitControls } from '../demo/growth/vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { mergeGeometries } from './utils/BufferGeometryUtils.js';
+import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
 
 const DATA = window.SSWY_MAP_DATA;
 if (!DATA || !DATA.gardens) {
@@ -57,11 +58,12 @@ const MODEL_FOR_ID = {
   donggongmen: 'donggongmen', donggongmen_xs: 'donggongmen',
   yufengta: 'yufengta', dongyuemiao: 'temple',
   qinzhengdian: 'qinzhengdian', xiangshansi: 'xiangshansi', jianxinzhai: 'jianxinzhai',
-  jiujingsanshi: 'jiujingsanshi', enmusi: 'shanchumen', enyousi: 'shanchumen',
+  jiujingsanshi: 'jiujingsanshi', enmusi: 'shanchumen', enyousi: 'enyousi',
 };
-const MODEL_SCALE = { default: 0.24, shiqikongqiao: 0.19, paiyundian: 0.203, xiangshansi: 0.203, donggongmen: 0.215, shanchumen: 0.36, jiujingsanshi: 0.31, qinzhengdian: 0.275, jianxinzhai: 0.335, temple: 0.29 };
+const MODEL_SCALE = { default: 0.24, shiqikongqiao: 0.19, paiyundian: 0.203, xiangshansi: 0.19, donggongmen: 0.215, shanchumen: 0.36, jiujingsanshi: 0.31, qinzhengdian: 0.275, jianxinzhai: 0.335, temple: 0.29, enyousi: 0.34 };
 const MODEL_ROT = {};
 const gltfLoader = new GLTFLoader();
+gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 const modelCache = new Map();
 function decorateModel(root) {
   root.traverse((o) => {

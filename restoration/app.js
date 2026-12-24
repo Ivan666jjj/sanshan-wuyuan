@@ -1,0 +1,129 @@
+(function () {
+  var D = window.SSWY_RESTORE;
+  if (!D) return;
+  var root = document.getElementById('rp-grid');
+  var titleEl = document.getElementById('rp-title');
+  var introEl = document.getElementById('rp-intro');
+  var tiersEl = document.getElementById('rp-tiers');
+  var footEl = document.getElementById('rp-foot');
+  if (titleEl) titleEl.textContent = '小批量复原 · 第一批（' + D.scenes.length + ' 景）';
+  if (introEl) introEl.textContent = D.intro;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  (D.tiers || []).forEach(function (t) {
+    var li = el('li');
+    var head = el('strong');
+    var b = el('b', null, t.k);
+    head.appendChild(b);
+    head.appendChild(document.createTextNode(t.name));
+    li.appendChild(head);
+    li.appendChild(document.createTextNode(t.note));
+    tiersEl.appendChild(li);
+  });
+
+  D.scenes.forEach(function (s) {
+    var card = el('article', 'rp-card');
+    card.id = s.id;
+
+    var fig = el('figure', 'rp-fig');
+    var mainImg = document.createElement('img');
+    mainImg.src = s.hero;
+    mainImg.alt = s.garden + ' · ' + s.name + ' 复原渲染（' + s.tier + ' 级依据）';
+    mainImg.loading = 'lazy';
+    mainImg.decoding = 'async';
+    fig.appendChild(mainImg);
+
+    var thumbs = el('div', 'rp-thumbs');
+    (s.views || []).forEach(function (v, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rp-thumb' + (idx === 0 ? ' is-active' : '');
+      btn.setAttribute('aria-label', s.name + ' ' + v.label + '视图');
+      var im = document.createElement('img');
+      im.src = v.src.replace(/\.webp$/, '-680.webp');
+      im.dataset.full = v.src;
+      im.alt = '';
+      im.loading = 'lazy';
+      im.decoding = 'async';
+      btn.appendChild(im);
+      btn.addEventListener('click', function () {
+        mainImg.src = v.src;
+        mainImg.alt = s.garden + ' · ' + s.name + ' · ' + v.label;
+        thumbs.querySelectorAll('.rp-thumb').forEach(function (x) { x.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+      });
+      thumbs.appendChild(btn);
+    });
+    fig.appendChild(thumbs);
+    card.appendChild(fig);
+
+    var body = el('div', 'rp-body');
+    var meta = el('div', 'rp-meta');
+    meta.appendChild(el('span', 'rp-tag', s.garden + ' · ' + s.modern));
+    meta.appendChild(el('span', 'rp-tag', s.status));
+    meta.appendChild(el('span', 'rp-tag tier', '依据 ' + s.tier + ' 级'));
+    body.appendChild(meta);
+
+    body.appendChild(el('h2', null, s.name));
+    if (s.en) body.appendChild(el('p', 'rp-en', s.en));
+    body.appendChild(el('p', 'rp-dims', s.dims));
+    body.appendChild(el('p', 'rp-note', s.note));
+
+    body.appendChild(el('p', 'rp-sub', '复原热点（glTF 局部坐标 x,y,z）'));
+    var hs = el('ul', 'rp-list');
+    (s.hotspots || []).forEach(function (h) {
+      var li = el('li');
+      var b = el('b', null, h.n);
+      li.appendChild(b);
+      li.appendChild(document.createTextNode('：' + h.d + ' '));
+      li.appendChild(el('span', 'p', '[' + h.p.join(', ') + ']'));
+      hs.appendChild(li);
+    });
+    body.appendChild(hs);
+
+    body.appendChild(el('p', 'rp-sub', '依据与来源'));
+    var srcs = el('ul', 'rp-list');
+    (s.sources || []).forEach(function (src) {
+      var li = el('li');
+      if (src.u) {
+        var a = document.createElement('a');
+        a.href = src.u;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = src.t;
+        li.appendChild(a);
+      } else {
+        li.appendChild(el('b', null, src.t));
+      }
+      li.appendChild(document.createTextNode(' · ' + src.a + ' · ' + src.l));
+      srcs.appendChild(li);
+    });
+    body.appendChild(srcs);
+
+    var links = el('div', 'rp-links');
+    var a1 = el('a', 'rp-link', '在三维舆图中查看 →');
+    a1.href = '../map3d/';
+    var a2 = el('a', 'rp-link', '下载 GLB 模型');
+    a2.href = s.model;
+    a2.download = s.id + '.glb';
+    links.appendChild(a1);
+    links.appendChild(a2);
+    body.appendChild(links);
+
+    card.appendChild(body);
+    root.appendChild(card);
+  });
+
+  if (footEl) {
+    var p1 = el('p', null, D.licenseNote);
+    var p2 = el('p', null, '流程：考据（公开馆藏影像 + 文献）→ 依据分层 → Blender 建模（举折屋顶/细部）→ EEVEE 四视图渲染 → 热点与来源。模型与渲染为示意复原，非考古测绘；如需学术引用请核对原文献与馆藏图档。');
+    footEl.appendChild(p1);
+    footEl.appendChild(p2);
+  }
+})();

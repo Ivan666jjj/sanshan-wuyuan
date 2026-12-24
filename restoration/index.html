@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小批量复原（第一批 4 景）｜三山五园 · 数字复原总站</title>
+<meta name="description" content="三山五园小批量复原第一批：清漪园佛香阁、静明园玉峰塔、静宜园香山寺、畅春园恩佑寺山门。公开馆藏影像与文献考据、Blender 精模、四视图渲染、热点与依据分层；非考古测绘。">
+<meta name="theme-color" content="#F6F2E9">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  body.rp { background: var(--paper); color: var(--ink); }
+  .rp-header { position: sticky; top: 0; z-index: 30; height: 60px; display: flex; align-items: center; gap: 14px; padding: 0 clamp(14px, 2.4vw, 28px); background: rgba(246,242,233,.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .rp-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+  .rp-seal { width: 30px; height: 30px; display: grid; place-items: center; background: var(--red); color: #fff; border-radius: 3px; font-family: var(--serif); font-size: 17px; }
+  .rp-brand b { font-family: var(--serif); font-size: 16px; font-weight: 500; letter-spacing: .1em; }
+  .rp-brand small { font-size: 10.5px; color: var(--muted); letter-spacing: .08em; }
+  .rp-nav { margin-left: auto; display: flex; gap: 16px; font-family: var(--serif); font-size: 13px; }
+  .rp-nav a { color: var(--ink-soft); border-bottom: 1px solid transparent; padding-bottom: 2px; }
+  .rp-nav a:hover { color: var(--red); border-color: var(--red); }
+  .rp-main { max-width: 1120px; margin: 0 auto; padding: clamp(28px, 5vw, 56px) clamp(16px, 3vw, 28px) 72px; }
+  .rp-kicker { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .2em; color: var(--red); font-weight: 600; }
+  .rp-title { margin: 0 0 10px; font-family: var(--serif); font-size: clamp(30px, 4.4vw, 46px); font-weight: 500; letter-spacing: .06em; line-height: 1.2; }
+  .rp-intro { max-width: 780px; margin: 0 0 22px; font-size: 15px; line-height: 1.9; color: var(--ink-soft); }
+  .rp-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 30px; padding: 0; list-style: none; }
+  .rp-tiers li { background: var(--paper-card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; line-height: 1.7; color: var(--ink-soft); }
+  .rp-tiers b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--red-soft); color: var(--red-deep); font-family: var(--serif); font-size: 12px; }
+  .rp-tiers strong { display: block; color: var(--ink); font-family: var(--serif); font-weight: 500; font-size: 13.5px; margin-bottom: 2px; }
+  .rp-grid { display: grid; gap: 26px; }
+  .rp-card { background: var(--paper-card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); box-shadow: 0 24px 54px -40px rgba(23,20,16,.5); }
+  .rp-fig { margin: 0; background: #e9e2d2; display: flex; flex-direction: column; }
+  .rp-fig img { width: 100%; height: 100%; min-height: 280px; aspect-ratio: 1280/840; object-fit: cover; display: block; background: #e9e2d2; }
+  .rp-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; background: var(--paper); border-top: 1px solid var(--line); }
+  .rp-thumb { appearance: none; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: none; cursor: pointer; opacity: .72; transition: .15s; }
+  .rp-thumb img { width: 100%; aspect-ratio: 1280/840; object-fit: cover; display: block; }
+  .rp-thumb:hover, .rp-thumb.is-active { opacity: 1; border-color: var(--red); }
+  .rp-body { padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .rp-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .rp-tag { font-family: var(--serif); font-size: 11px; letter-spacing: .06em; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-soft); background: rgba(255,255,255,.6); }
+  .rp-tag.tier { color: var(--red-deep); border-color: rgba(168,50,42,.4); background: var(--red-soft); }
+  .rp-body h2 { margin: 0; font-family: var(--serif); font-size: 28px; font-weight: 500; letter-spacing: .05em; }
+  .rp-en { margin: -4px 0 0; font-family: var(--serif); font-size: 11px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+  .rp-dims { margin: 2px 0 0; font-size: 13px; line-height: 1.75; color: var(--ink); }
+  .rp-note { margin: 0; font-size: 13px; line-height: 1.8; color: var(--ink-soft); }
+  .rp-sub { margin: 4px 0 0; font-family: var(--serif); font-size: 12.5px; letter-spacing: .06em; color: var(--gold); }
+  .rp-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; font-size: 12.5px; line-height: 1.65; color: var(--ink-soft); }
+  .rp-list li { border-left: 2px solid var(--line); padding-left: 9px; }
+  .rp-list b { font-weight: 500; color: var(--ink); }
+  .rp-list a { color: var(--red-deep); border-bottom: 1px solid rgba(168,50,42,.35); }
+  .rp-list a:hover { border-color: var(--red); }
+  .rp-list .p { font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; color: var(--muted); }
+  .rp-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+  .rp-link { font-family: var(--serif); font-size: 12.5px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-soft); text-decoration: none; }
+  .rp-link:hover { border-color: var(--red); color: var(--red-deep); }
+  .rp-foot { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 11.5px; line-height: 1.8; color: var(--muted); }
+  .rp-foot a { color: var(--ink-soft); border-bottom: 1px solid var(--line-strong); }
+  @media (max-width: 880px) {
+    .rp-card { grid-template-columns: 1fr; }
+    .rp-tiers { grid-template-columns: 1fr; }
+    .rp-fig img { min-height: 200px; }
+    .rp-nav { font-size: 12px; gap: 10px; }
+    .rp-brand small { display: none; }
+  }
+</style>
+</head>
+<body class="rp">
+<header class="rp-header">
+  <a class="rp-brand" href="../index.html" aria-label="返回三山五园数字复原总站">
+    <span class="rp-seal" aria-hidden="true">山</span>
+    <span><b>三山五园</b><small> 小批量复原 · 第一批</small></span>
+  </a>
+  <nav class="rp-nav" aria-label="页面导航">
+    <a href="../map3d/">四园三维舆图</a>
+    <a href="../demo.html">四园 Demo</a>
+    <a href="../index.html">← 总站</a>
+  </nav>
+</header>
+<main class="rp-main" id="restore-root">
+  <p class="rp-kicker">小批量复原 · 第一批 · 2026-12-25</p>
+  <h1 class="rp-title" id="rp-title">复原图册</h1>
+  <p class="rp-intro" id="rp-intro"></p>
+  <ul class="rp-tiers" id="rp-tiers"></ul>
+  <div class="rp-grid" id="rp-grid"></div>
+  <noscript><p>本页需要启用 JavaScript 以展示复原图册与依据。</p></noscript>
+  <footer class="rp-foot" id="rp-foot"></footer>
+</main>
+<script src="./scenes.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
