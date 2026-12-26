@@ -155,7 +155,7 @@
 
   if (footEl) {
     var p1 = el('p', null, D.licenseNote);
-    var p2 = el('p', null, '流程：考据（公开馆藏影像 + 文献）→ 依据分层 → Blender 建模（举折屋顶/细部）→ Cycles 四视图渲染 → 以 3D 渲染为基准用千问生图（qwen-image-3.0-pro 图生图）生成 AI 考据复原图 → 热点与来源。模型、渲染与 AI 图均为示意复原，非考古测绘；AI 图已作生成标识，如需学术引用请核对原文献与馆藏图档。');
+    var p2 = el('p', null, '流程：查公开影像和文献 → 标注依据等级 → Blender 建模 → Cycles 渲染四视图 → 用千问图生图生成 AI 复原图 → 记录热点与来源。模型、渲染和 AI 图都是示意复原，不能当作考古测绘；AI 图已标注生成方式。');
     footEl.appendChild(p1);
     footEl.appendChild(p2);
   }
