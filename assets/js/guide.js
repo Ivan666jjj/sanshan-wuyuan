@@ -155,7 +155,7 @@
       var q = '/api/tts?text=' + encodeURIComponent(seg);
       var it = {
         idx: state.items.length,
-        url: apiBase + q + '&direct=1',
+        url: apiBase + q + '&stream=1',
         fallbackUrl: apiBase + q,
         audio: new Audio(), ready: false, failed: false, triedFallback: false
       };
