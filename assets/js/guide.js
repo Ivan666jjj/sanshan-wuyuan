@@ -249,19 +249,14 @@
         if (!rem.trim()) break;
         var first = state.items.length === 0;
         var maxSent = first ? 30 : 48;
-        var maxComma = first ? 24 : 42;
-        var minComma = first ? 6 : 10;
+        var minComma = first ? 6 : 14;
         var minSent = first ? 5 : 8;
         var cut = -1;
         var lim = Math.min(rem.length, maxSent);
         for (var i = 0; i < lim; i++) {
-          if ('。！？；!?;'.indexOf(rem[i]) >= 0 && i + 1 >= minSent) { cut = i + 1; break; }
-        }
-        if (cut < 0) {
-          var lim2 = Math.min(rem.length, maxComma);
-          for (var j = 0; j < lim2; j++) {
-            if ('，,、：:'.indexOf(rem[j]) >= 0 && j + 1 >= minComma) { cut = j + 1; break; }
-          }
+          var ch = rem[i];
+          if ('。！？；!?;'.indexOf(ch) >= 0 && i + 1 >= minSent) { cut = i + 1; break; }
+          if ('，,、：:'.indexOf(ch) >= 0 && i + 1 >= minComma) { cut = i + 1; break; }
         }
         if (cut < 0) {
           var hard = first ? 26 : 44;
