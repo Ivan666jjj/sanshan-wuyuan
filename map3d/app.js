@@ -55,12 +55,12 @@ const prefersReduced = typeof window.matchMedia === 'function'
 const ORDER = ['qingyiyuan', 'jingmingyuan', 'jingyiyuan', 'changchunyuan'];
 const MODEL_FOR_ID = {
   foxiangge: 'foxiangge', paiyundian: 'paiyundian', shiqikongqiao: 'shiqikongqiao',
-  donggongmen: 'donggongmen', donggongmen_xs: 'donggongmen',
-  yufengta: 'yufengta', dongyuemiao: 'temple',
+  donggongmen: 'donggongmen', donggongmen_xs: 'xiangshangate',
+  yufengta: 'yufengta', yuquanbaotu: 'yuquanbaotu', dongyuemiao: 'temple',
   qinzhengdian: 'qinzhengdian', xiangshansi: 'xiangshansi', jianxinzhai: 'jianxinzhai',
-  jiujingsanshi: 'jiujingsanshi', enmusi: 'enmusi', enyousi: 'enyousi',
+  jiujingsanshi: 'jiujingsanshi', enmusi: 'enmusi', enyousi: 'enyousi', xihuayuan: 'xihuayuan',
 };
-const MODEL_SCALE = { default: 0.24, shiqikongqiao: 0.18, paiyundian: 0.14, xiangshansi: 0.19, donggongmen: 0.17, shanchumen: 0.36, jiujingsanshi: 0.21, qinzhengdian: 0.2, jianxinzhai: 0.17, temple: 0.17, enyousi: 0.34, enmusi: 0.34 };
+const MODEL_SCALE = { default: 0.24, shiqikongqiao: 0.18, paiyundian: 0.14, xiangshansi: 0.19, donggongmen: 0.17, xiangshangate: 0.18, yuquanbaotu: 0.2, xihuayuan: 0.16, shanchumen: 0.36, jiujingsanshi: 0.21, qinzhengdian: 0.2, jianxinzhai: 0.17, temple: 0.17, enyousi: 0.34, enmusi: 0.34 };
 const MODEL_ROT = {};
 const RESTORE_FOR_ID = {
   foxiangge: 'foxiangge', paiyundian: 'paiyundian', shiqikongqiao: 'shiqikongqiao', donggongmen: 'donggongmen',
@@ -284,16 +284,19 @@ function padsFor(g) {
   if (!state.pads || state.padsGid !== g.id) {
     const arr = [];
     for (const lm of g.landmarks || []) {
-      if (!lm || ['peak', 'water', 'bridge', 'spring', 'park'].includes(lm.type)) continue;
-      const n = MODEL_FOR_ID[lm.id];
+      const n = lm ? MODEL_FOR_ID[lm.id] : null;
+      if (!lm || ['peak', 'water', 'bridge'].includes(lm.type) || (['spring', 'park'].includes(lm.type) && !n)) continue;
       let r = 3.0;
       if (n === 'foxiangge') r = 4.4;
       else if (n === 'paiyundian') r = 4.2;
       else if (n === 'yufengta') r = 2.8;
       else if (n === 'donggongmen') r = 3.4;
+      else if (n === 'xiangshangate') r = 3.2;
+      else if (n === 'yuquanbaotu') r = 5.6;
+      else if (n === 'xihuayuan') r = 3.2;
       else if (n === 'xiangshansi') r = 4.4;
       else if (lm.type === 'temple') r = 3.6;
-      arr.push({ x: lm.x, z: lm.z, r, y: baseHeightAt(g, lm.x, lm.z) });
+      arr.push({ x: lm.x, z: lm.z, r, flat: n === 'yuquanbaotu' ? 3.5 : 0, y: baseHeightAt(g, lm.x, lm.z) });
     }
     state.pads = arr;
     state.padsGid = g.id;
@@ -307,7 +310,8 @@ function applyPad(g, x, z, h) {
     if (dx > p.r || dx < -p.r || dz > p.r || dz < -p.r) continue;
     const d = Math.hypot(dx, dz);
     if (d < p.r) {
-      const t = d / p.r;
+      const flat = p.flat || 0;
+      const t = d <= flat ? 0 : (d - flat) / Math.max(0.001, p.r - flat);
       h = p.y + (h - p.y) * t * t * (3 - 2 * t);
     }
   }
@@ -939,7 +943,7 @@ function makeBuilding(lm, g) {
     if (MODEL_ROT[lm.id]) obj.rotation.y = MODEL_ROT[lm.id];
     const grp = new THREE.Group();
     grp.add(obj);
-    if (lm.type === 'bridge') y = Math.max(y, waterY + 0.04);
+    if (lm.type === 'bridge' || lm.type === 'spring' || lm.id === 'xihuayuan') y = Math.max(y, waterY + 0.04);
     grp.position.set(x, y, z);
     return grp;
   }
@@ -1370,9 +1374,10 @@ const LABEL_OFFSETS = {
   haidianpark: [-3.5, 1.4],
   jiujingsanshi: [-3.5, 1.2],
   xihuayuan: [0, 0.8],
+  yuquanbaotu: [0, 0.8],
   yufengta: [0, 0.6],
   foxiangge: [6.5, 1.5],
-  donggongmen_xs: [0, 0.4],
+  donggongmen_xs: [0, 0.9],
 };
 
 function buildLandmarks(g, world, onlyStatic = false) {
