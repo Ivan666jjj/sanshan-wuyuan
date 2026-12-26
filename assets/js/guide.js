@@ -8,8 +8,7 @@
   var focusScene = '';
   var voiceOn = true;
   try { voiceOn = localStorage.getItem('sswy-guide-voice') !== '0'; } catch (e) {}
-  var currentAudio = null;
-  var currentAudioUrl = '';
+  var speech = { items: [], current: -1, stopped: true, loading: 0, nextLoad: 0, started: false };
 
   function initFocus() {
     try {
@@ -127,9 +126,51 @@
     voiceBtn.classList.toggle('is-off', !voiceOn);
   }
   function stopAudio() {
-    if (currentAudio) { try { currentAudio.pause(); } catch (e) {} currentAudio = null; }
-    if (currentAudioUrl) { try { URL.revokeObjectURL(currentAudioUrl); } catch (e) {} currentAudioUrl = ''; }
+    speech.stopped = true;
+    var items = speech.items || [];
+    for (var i = 0; i < items.length; i++) {
+      try { items[i].audio.pause(); } catch (e) {}
+      try { items[i].audio.removeAttribute('src'); items[i].audio.load(); } catch (e) {}
+    }
+    speech = { items: [], current: -1, stopped: true, loading: 0, nextLoad: 0, started: false };
     botState(busy ? 'thinking' : 'idle');
+  }
+  function splitSpeech(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return [];
+    if (s.length <= 24) return [s];
+    var clauses = s.match(/[^。！？；!?;]+[。！？；!?;]?/g) || [s];
+    var pieces = [];
+    function addClause(c) {
+      c = c.trim();
+      if (!c) return;
+      if (c.length <= 46) { pieces.push(c); return; }
+      var parts = c.split(/([，,、：:])/);
+      var buf = '';
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        if (!p) continue;
+        if (/^[，,、：:]$/.test(p)) { buf += p; continue; }
+        if ((buf + p).length > 46 && buf) { pieces.push(buf.trim()); buf = p; }
+        else buf += p;
+      }
+      if (buf.trim()) pieces.push(buf.trim());
+    }
+    for (var i = 0; i < clauses.length; i++) addClause(clauses[i]);
+    if (pieces.length && pieces[0].length > 26) {
+      var first = pieces[0], cut = -1;
+      for (var k = 12; k < Math.min(28, first.length); k++) {
+        if (/[，,、：:；;]/.test(first[k])) { cut = k + 1; break; }
+      }
+      if (cut < 0) cut = Math.min(22, Math.max(12, Math.floor(first.length / 2)));
+      var tail = first.slice(cut).trim();
+      pieces.splice(0, 1, first.slice(0, cut).trim(), tail);
+    }
+    while (pieces.length > 4) {
+      var last = pieces.pop();
+      pieces[pieces.length - 1] += last;
+    }
+    return pieces.filter(function (x) { return x; });
   }
   function speak(text) {
     if (!voiceOn) return;
@@ -137,23 +178,76 @@
     if (!clean) return;
     if (clean.length > 320) clean = clean.slice(0, 320);
     stopAudio();
+    var segs = splitSpeech(clean);
+    if (!segs.length) { botState('idle'); return; }
+    var state = { items: [], current: -1, stopped: false, loading: 0, nextLoad: 0, started: false };
+    speech = state;
     botState('thinking');
-    fetch(API + '/api/tts', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: clean }),
-    }).then(function (res) {
-      if (!res.ok) throw new Error('tts ' + res.status);
-      return res.blob();
-    }).then(function (blob) {
-      var url = URL.createObjectURL(blob);
-      currentAudioUrl = url;
-      var a = new Audio(url);
-      currentAudio = a;
-      a.onended = function () { currentAudio = null; currentAudioUrl = ''; try { URL.revokeObjectURL(url); } catch (e) {} botState('idle'); };
-      a.onerror = function () { botState('idle'); };
-      botState('speaking');
-      a.play().catch(function () { botState('idle'); });
-    }).catch(function () { botState('idle'); });
+    for (var i = 0; i < segs.length; i++) {
+      state.items.push({
+        idx: i,
+        url: API + '/api/tts?text=' + encodeURIComponent(segs[i]),
+        audio: new Audio(),
+        ready: false,
+        failed: false,
+      });
+    }
+    function playFrom(i) {
+      if (state.stopped) return;
+      if (i >= state.items.length) { botState('idle'); return; }
+      var it = state.items[i];
+      if (it.failed) { playFrom(i + 1); return; }
+      state.current = i;
+      if (!it.ready) {
+        it.audio.addEventListener('canplay', function () {
+          if (!state.stopped && state.current === i) playFrom(i);
+        }, { once: true });
+        return;
+      }
+      it.audio.addEventListener('playing', function () {
+        if (!state.stopped) botState('speaking');
+      }, { once: true });
+      it.audio.addEventListener('ended', function () {
+        if (!state.stopped) playFrom(i + 1);
+      }, { once: true });
+      it.audio.addEventListener('error', function () {
+        if (!state.stopped) playFrom(i + 1);
+      }, { once: true });
+      var p = it.audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () { if (!state.stopped) botState('idle'); });
+      }
+    }
+    function startLoad() {
+      while (!state.stopped && state.loading < 3 && state.nextLoad < state.items.length) {
+        (function (it) {
+          state.loading++;
+          var done = false;
+          function finish(ok) {
+            if (done) return;
+            done = true;
+            state.loading--;
+            it.ready = ok;
+            it.failed = !ok;
+            if (!state.started && ok) {
+              state.started = true;
+              playFrom(0);
+            }
+            startLoad();
+            if (!state.started && state.nextLoad >= state.items.length && state.loading === 0) {
+              var anyOk = state.items.some(function (x) { return x.ready; });
+              if (!anyOk) botState('idle');
+            }
+          }
+          it.audio.preload = 'auto';
+          it.audio.addEventListener('canplay', function () { finish(true); }, { once: true });
+          it.audio.addEventListener('error', function () { finish(false); }, { once: true });
+          it.audio.src = it.url;
+          try { it.audio.load(); } catch (e) {}
+        })(state.items[state.nextLoad++]);
+      }
+    }
+    startLoad();
   }
   updateVoiceUI();
   voiceBtn.addEventListener('click', function () {
