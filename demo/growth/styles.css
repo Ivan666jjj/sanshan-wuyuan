@@ -405,3 +405,14 @@ body[data-mode="2d"] #dock { display: none; }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* 2026-12-26 跟随站点的测绘档案主题 */
+:root { --paper:#ECEBE4; --paper-2:#E2E1D8; --paper-3:#D8D7CC; --card:rgba(246,245,239,.92); --card-solid:#F6F5EF; --ink:#141613; --ink-2:#383C37; --ink-3:#5D645E; --line:rgba(20,22,19,.14); --line-strong:rgba(20,22,19,.28); --vermilion:#0E5C4C; --vermilion-2:#177A66; --gold:#35584F; --teal:#23443C; --radius:2px; --shadow:none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper:#101214; --paper-2:#171A1B; --paper-3:#1E2223; --card:rgba(23,26,27,.92); --card-solid:#171A1B; --ink:#ECEBE4; --ink-2:#C3C5BE; --ink-3:#8C928C; --line:rgba(236,235,228,.16); --line-strong:rgba(236,235,228,.32); --vermilion:#4DB7A2; --vermilion-2:#72CCB9; --gold:#8FBFB2; --teal:#B7D9CF; }
+}
+:root[data-theme="dark"] { --paper:#101214; --paper-2:#171A1B; --paper-3:#1E2223; --card:rgba(23,26,27,.92); --card-solid:#171A1B; --ink:#ECEBE4; --ink-2:#C3C5BE; --ink-3:#8C928C; --line:rgba(236,235,228,.16); --line-strong:rgba(236,235,228,.32); --vermilion:#4DB7A2; --vermilion-2:#72CCB9; --gold:#8FBFB2; --teal:#B7D9CF; }
+body { background: var(--paper); color: var(--ink); }
+.topbar { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--line); }
+.brand-seal { border-radius: 2px; background: var(--ink); box-shadow: none; color: var(--paper); }
+.theme-toggle { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line-strong); background:transparent; color:var(--ink-2); border-radius:2px; padding:4px 8px; font-family:var(--mono); font-size:11px; cursor:pointer; min-height:28px; }

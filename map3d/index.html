@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>四园三维舆图（试作）｜三山五园 · 数字复原总站</title>
 <meta name="description" content="三山五园 · 四园三维舆图（试作）：清漪园、静明园、静宜园、畅春园。地形高程取自 AWS Terrain Tiles 真实 DEM（视觉放大），水系与公园轮廓来自 OpenStreetMap，地标坐标经高德 POI 与文献校对；非考古测绘。">
@@ -9,6 +10,7 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
 <link rel="modulepreload" href="../demo/growth/vendor/three.module.js">
+<script src="../assets/js/theme.js"></script>
 </head>
 <body>
 <header class="m3-header">
@@ -17,6 +19,7 @@
     <span class="m3-brand-text"><b>三山五园</b><small>四园三维舆图 · 试作</small></span>
   </a>
   <nav class="m3-tabs" id="garden-tabs" aria-label="切换园林"></nav>
+  <button class="theme-toggle m3-theme" type="button" data-theme-toggle aria-label="显示模式：自动（点击切换）"><span class="tt-ico" aria-hidden="true">◐</span><span data-theme-label>自动</span></button>
   <a class="m3-back" href="../restoration/">复原图册</a>
   <a class="m3-back" href="../index.html#map">← 返回总站舆图</a>
 </header>

@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>小批量复原（五批 20 景）｜三山五园 · 数字复原总站</title>
 <meta name="description" content="三山五园小批量复原五批 20 景：佛香阁、玉峰塔、香山寺、恩佑寺山门、排云殿、十七孔桥、勤政殿、恩慕寺山门、东宫门、见心斋、东岳庙、九经三事殿、玉带桥、知春亭、香山公园东宫门、玉泉趵突、长廊、妙高塔、西花园、景明楼。公开馆藏影像与文献考据、Blender 精模、Cycles 四视图、千问图生图 AI 复原图、热点与依据分层；非考古测绘。">
@@ -80,6 +81,54 @@
     .rp-brand small { display: none; }
   }
 </style>
+<script src="../assets/js/theme.js"></script>
+<style>
+  /* 2026-12-26 测绘档案改版覆盖：直角、细线、无阴影，跟随深浅模式 */
+  body.rp { background: var(--paper); color: var(--ink); }
+  .rp-header { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--line); height: 60px; }
+  .rp-seal { display: none; }
+  .rp-brand b { font-family: var(--sans); font-weight: 700; letter-spacing: .04em; }
+  .rp-brand small { font-family: var(--mono); letter-spacing: .04em; }
+  .rp-theme { margin-left: auto; }
+  .rp-nav { margin-left: 0; gap: 16px; font-family: var(--sans); font-size: 13px; }
+  .rp-nav a { color: var(--ink-soft); }
+  .rp-nav a:hover { color: var(--accent); border-color: var(--accent); }
+  .rp-kicker { font-family: var(--mono); letter-spacing: .05em; color: var(--muted); font-weight: 400; }
+  .rp-title { font-family: var(--sans); font-weight: 700; letter-spacing: -.01em; }
+  .rp-intro { color: var(--ink-soft); }
+  .rp-jump a { border-radius: 2px; border-color: var(--line-strong); color: var(--ink-soft); background: transparent; font-family: var(--mono); font-size: 11px; letter-spacing: .02em; }
+  .rp-jump a:hover { border-color: var(--accent); color: var(--accent); }
+  .rp-tiers li { border-radius: 0; background: transparent; border: 0; border-top: 1px solid var(--line-strong); padding: 12px 0 0; color: var(--ink-soft); }
+  .rp-tiers b { border-radius: 2px; background: var(--accent); color: var(--accent-ink); font-family: var(--mono); }
+  .rp-tiers strong { font-family: var(--sans); font-weight: 600; }
+  .rp-batch { font-family: var(--sans); font-weight: 600; }
+  .rp-batch::before { border-radius: 0; background: var(--accent); }
+  .rp-card { border-radius: 0; border: 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); background: transparent; box-shadow: none; gap: 0; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
+  .rp-card:target { outline: 2px solid var(--accent); outline-offset: 6px; }
+  .rp-fig { background: var(--paper-deep); }
+  .rp-fig > img { background: var(--paper-deep); }
+  .rp-ai-note { background: var(--paper); border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px; letter-spacing: .02em; color: var(--muted); padding: 8px 12px; }
+  .rp-thumbs { background: var(--paper); border-top: 1px solid var(--line); gap: 8px; padding: 10px 12px; }
+  .rp-thumb { border-radius: 0; border: 1px solid var(--line); opacity: .75; }
+  .rp-thumb:hover, .rp-thumb.is-active { border-color: var(--accent); opacity: 1; }
+  .rp-body { padding: 22px 26px 22px; gap: 11px; }
+  .rp-tag { border-radius: 2px; font-family: var(--mono); font-size: 10px; letter-spacing: .02em; background: transparent; border-color: var(--line-strong); color: var(--ink-soft); }
+  .rp-tag.tier { color: var(--accent); border-color: var(--accent); background: transparent; }
+  .rp-body h2 { font-family: var(--sans); font-weight: 600; font-size: 27px; letter-spacing: 0; }
+  .rp-en { font-family: var(--mono); font-size: 10px; letter-spacing: .04em; text-transform: none; }
+  .rp-dims { color: var(--ink); }
+  .rp-note { color: var(--ink-soft); }
+  .rp-sub { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--muted); }
+  .rp-list li { border-left: 1px solid var(--line-strong); padding-left: 10px; }
+  .rp-list a { color: var(--accent); border-bottom: 1px solid var(--line-strong); }
+  .rp-list a:hover { border-color: var(--accent); }
+  .rp-list .p { font-family: var(--mono); }
+  .rp-link { border-radius: 2px; border-color: var(--line-strong); font-family: var(--sans); font-size: 12.5px; padding: 7px 13px; }
+  .rp-link:hover { border-color: var(--accent); color: var(--accent); }
+  .rp-foot { font-family: var(--mono); font-size: 10.5px; letter-spacing: .01em; color: var(--muted); border-top: 1px solid var(--line); }
+  .rp-foot a { color: var(--ink-soft); }
+  @media (max-width: 880px) { .rp-card { grid-template-columns: 1fr; } .rp-body { padding: 16px 14px; } .rp-theme [data-theme-label] { display: none; } }
+</style>
 </head>
 <body class="rp">
 <header class="rp-header">
@@ -87,6 +136,7 @@
     <span class="rp-seal" aria-hidden="true">山</span>
     <span><b>三山五园</b><small> 小批量复原 · 五批 20 景</small></span>
   </a>
+  <button class="theme-toggle rp-theme" type="button" data-theme-toggle aria-label="显示模式：自动（点击切换）"><span class="tt-ico" aria-hidden="true">◐</span><span data-theme-label>自动</span></button>
   <nav class="rp-nav" aria-label="页面导航">
     <a href="../map3d/">四园三维舆图</a>
     <a href="../demo.html">四园 Demo</a>

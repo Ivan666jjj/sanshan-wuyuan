@@ -2,14 +2,16 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>三山五园 · 数字复原总站｜三山为骨，五园为眼</title>
-<meta name="description" content="三山五园数字复原总站：香山静宜园、玉泉山静明园、万寿山清漪园、圆明园、畅春园。三山为骨，五园为眼；圆明园已上线（116 景复原图、116 景三维模型、108 景体系），其余四园各出 1 张复原示意 Demo 与生长式交互原型。个人非官方开源项目。">
-<meta name="theme-color" content="#F6F2E9">
+<title>三山五园 · 数字复原总站｜四园三维舆图与 20 景复原图册</title>
+<meta name="description" content="三山五园数字复原档案：香山静宜园、玉泉山静明园、万寿山清漪园、圆明园、畅春园。圆明园已上线 116 景；四园三维舆图（真实 DEM）；五批 20 景复原图册（Blender 精模、Cycles 渲染、千问 AI 图）；个人非官方开源项目。">
+<meta name="theme-color" content="#ECEBE4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="三山五园 · 数字复原总站">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:title" content="三山五园 · 数字复原总站｜三山为骨，五园为眼">
+<meta property="og:title" content="三山五园 · 数字复原总站｜四园三维舆图与 20 景复原图册">
 <meta property="og:description" content="三山为骨，五园为眼：香山、玉泉山、万寿山与静宜园、静明园、清漪园、圆明园、畅春园。圆明园已上线 116 景，四园各出复原 Demo。">
 <meta property="og:url" content="https://sanshan-wuyuan.pages.dev/">
 <meta property="og:image" content="https://sanshan-wuyuan.pages.dev/assets/og/og-cover.jpg">
@@ -18,7 +20,7 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="三山五园 · 数字复原总站：暖纸色底上的宋体大字“三山五园”，右侧为三山线描与圆日">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="三山五园 · 数字复原总站｜三山为骨，五园为眼">
+<meta name="twitter:title" content="三山五园 · 数字复原总站｜四园三维舆图与 20 景复原图册">
 <meta name="twitter:description" content="三山为骨，五园为眼：香山、玉泉山、万寿山与静宜园、静明园、清漪园、圆明园、畅春园。圆明园已上线 116 景，四园各出复原 Demo。">
 <meta name="twitter:image" content="https://sanshan-wuyuan.pages.dev/assets/og/og-cover.jpg">
 <link rel="canonical" href="https://sanshan-wuyuan.pages.dev/">
@@ -26,14 +28,14 @@
 <link rel="stylesheet" href="assets/css/style.css?v=20261224b">
 <script src="assets/js/app.js?v=20261224b"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"三山五园 · 数字复原总站","url":"https://sanshan-wuyuan.pages.dev/","inLanguage":"zh-CN","description":"北京西北郊清代皇家园林群「三山五园」的数字复原总站：三山为骨，五园为眼；圆明园已上线，其余四园各出 1 张复原示意 Demo，逐景复原筹备中。","license":"https://creativecommons.org/licenses/by-sa/4.0/"}</script>
+<script src="assets/js/theme.js"></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">跳至正文</a>
 <header class="site-header" data-header>
   <div class="wrap header-inner">
     <a class="brand" href="#top" aria-label="三山五园数字复原总站 · 返回首页">
-      <span class="brand-seal" aria-hidden="true">山</span>
-      <span class="brand-text"><b>三山五园</b><span>数字复原总站 · SANSHAN WUYUAN</span></span>
+      <span class="brand-text"><b>三山五园</b><span>数字复原档案 · 2024—2026</span></span>
     </a>
     <nav class="main-nav" aria-label="主导航">
       <a href="#mountains">三山</a>
@@ -45,6 +47,7 @@
       <a href="#method">方法与标准</a>
     </nav>
     <div class="header-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="显示模式：自动（点击切换）"><span class="tt-ico" aria-hidden="true">◐</span><span data-theme-label>自动</span></button>
       <a class="header-cta" href="https://ymy-restoration.pages.dev/" target="_blank" rel="noopener">圆明园站 <span class="arr" aria-hidden="true">↗</span></a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-nav-toggle>
         <span class="nav-toggle-label">菜单</span>
@@ -59,7 +62,7 @@
         <a href="#gardens">五园</a>
         <a href="#map">山水舆图</a>
         <a href="demo.html">四园复原 Demo</a>
-        <a href="restoration/">复原图册（第一批 4 景）</a>
+        <a href="restoration/">复原图册（五批 20 景）</a>
         <a href="gardens/yuanmingyuan.html">圆明园 <em class="live">已上线</em></a>
         <a href="gardens/qingyiyuan.html">清漪园 <em class="live">Demo</em></a>
         <a href="gardens/jingyiyuan.html">静宜园 <em class="live">Demo</em></a>
@@ -73,22 +76,26 @@
 
   <!-- 首屏：三山为骨，五园为眼 -->
   <section class="hero3" aria-labelledby="hero-title">
-    <div class="hero3-ghost" aria-hidden="true">山</div>
     <div class="wrap hero3-inner">
-      <p class="hero3-eyebrow">SANSHAN WUYUAN · DIGITAL RESTORATION</p>
-      <h1 class="hero3-title" id="hero-title">三山为骨，五园为眼。<br><em>让皇家园林在数字里重新长出来。</em></h1>
-      <p class="hero3-sub">三山五园，是清代北京西北郊皇家园林群的总称：香山、玉泉山、万寿山三山为骨，静宜园、静明园、清漪园、圆明园、畅春园五园为眼。这里是一个个人非官方开源项目的总站——一园已上线，四园 Demo 已出，做过的如实呈现，没做的如实标注。</p>
-      <div class="hero3-actions">
-        <a class="pill-btn primary" href="https://ymy-restoration.pages.dev/" target="_blank" rel="noopener">进入圆明园数字复原 <span aria-hidden="true">↗</span></a>
-        <a class="pill-btn" href="demo.html">查看四园复原 Demo</a>
-        <a class="hero3-link" href="#mountains">先看三山 <span aria-hidden="true">↓</span></a>
+      <div class="hero3-main">
+        <p class="hero3-eyebrow">三山五园 · 数字复原档案 / 2024—2026</p>
+        <h1 class="hero3-title" id="hero-title">三山五园</h1>
+        <p class="hero3-sub">北京西北郊的清代皇家园林群：香山、玉泉山、万寿山三山，静宜园、静明园、清漪园、圆明园、畅春园五园。这是一个个人非官方开源项目——把已经消失的园林，按公开图档、旧照片、实测与文献，一处一处放回原来的位置；做了的与没做的都如实标注。</p>
+        <div class="hero3-actions">
+          <a class="btn primary" href="https://ymy-restoration.pages.dev/" target="_blank" rel="noopener">圆明园数字复原</a>
+          <a class="btn" href="restoration/">复原图册 · 20 景</a>
+          <a class="btn" href="map3d/">四园三维舆图</a>
+        </div>
       </div>
-      <dl class="hero3-stats">
-        <div><dd><b>3</b><span>山</span></dd><dt>香山 · 玉泉山 · 万寿山</dt></div>
-        <div><dd><b>5</b><span>园</span></dd><dt>静宜园 · 静明园 · 清漪园 · 圆明园 · 畅春园</dt></div>
-        <div><dd><b>1</b><span>园已上线</span></dd><dt>圆明园 · 116 景复原图与 116 景三维模型</dt></div>
-        <div><dd><b>4</b><span>园 Demo</span></dd><dt>各 1 张 AI 考据复原示意 + 生长式原型</dt></div>
-      </dl>
+      <aside class="hero3-ledger" aria-label="当前进度">
+        <p class="hero3-ledger-title">当前进度</p>
+        <dl class="hero3-stats">
+          <div><dt>已上线</dt><dd><b>1</b><span>园</span><em>圆明园 · 116 景复原图与三维模型</em></dd></div>
+          <div><dt>复原图册</dt><dd><b>20</b><span>景</span><em>五批 · Blender 精模、Cycles 渲染、千问 AI 图</em></dd></div>
+          <div><dt>三维舆图</dt><dd><b>4</b><span>园</span><em>真实 DEM · 四面园林 · 可旋转</em></dd></div>
+          <div><dt>交互原型</dt><dd><b>4</b><span>园</span><em>滑动 + 旋转 · 八阶段生长</em></dd></div>
+        </dl>
+      </aside>
     </div>
     <div class="wrap skyline-wrap">
             <figure class="sky-banner" data-reveal>
@@ -533,7 +540,7 @@
       <div class="footer-brand">
         <a class="brand" href="index.html" aria-label="三山五园数字复原总站 · 返回首页">
           <span class="brand-seal" aria-hidden="true">山</span>
-          <span class="brand-text"><b>三山五园</b><span>数字复原总站 · SANSHAN WUYUAN</span></span>
+          <span class="brand-text"><b>三山五园</b><span>数字复原档案 · 2024—2026</span></span>
         </a>
         <p>个人非官方开源项目，不代表任何官方机构。复原图与三维模型为 AI 考据复原示意，不是考古测绘；史实与开放信息请以官方发布为准。</p>
       </div>

@@ -1506,7 +1506,7 @@ function setCameraForGarden(g) {
   state.controls.minDistance = dist * 0.22;
   state.controls.maxDistance = dist * 2.4;
   state.controls.update();
-  state.scene.fog = new THREE.Fog(new THREE.Color('#e9ddc6'), dist * 1.35, dist * 3.4);
+  state.scene.fog = new THREE.Fog(new THREE.Color(isDarkScheme() ? '#151d25' : '#e9ddc6'), dist * 1.35, dist * 3.4);
   const sun = state.sun;
   if (sun) {
     sun.position.set(cx - w * 0.32, dist * 0.62, cz + d * 0.42);
@@ -1719,15 +1719,27 @@ function initUI() {
   window.addEventListener('resize', onResize);
 }
 
+function isDarkScheme() {
+  if (window.SSWYTheme && typeof window.SSWYTheme.isDark === 'function') return window.SSWYTheme.isDark();
+  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
 function makeSkyTexture() {
+  const dark = isDarkScheme();
   const c = document.createElement('canvas');
   c.width = 64; c.height = 512;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 0, 512);
-  g.addColorStop(0, '#a9c6d8');
-  g.addColorStop(0.42, '#dfe3d6');
-  g.addColorStop(0.72, '#f0e2c6');
-  g.addColorStop(1, '#ead8b8');
+  if (dark) {
+    g.addColorStop(0, '#0d1218');
+    g.addColorStop(0.42, '#17212a');
+    g.addColorStop(0.72, '#222d37');
+    g.addColorStop(1, '#1b242d');
+  } else {
+    g.addColorStop(0, '#a9c6d8');
+    g.addColorStop(0.42, '#dfe3d6');
+    g.addColorStop(0.72, '#f0e2c6');
+    g.addColorStop(1, '#ead8b8');
+  }
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 64, 512);
   // 轻微抖动，消除 8bit 渐变色带
@@ -1817,6 +1829,11 @@ function main() {
   if (qlm) state.pendingLm = qlm;
   buildGarden(ORDER.includes(qg) ? qg : state.gid);
   animate();
+  document.addEventListener('sswy-theme-change', () => {
+    if (!state.scene) return;
+    state.scene.background = makeSkyTexture();
+    if (state.scene.fog) state.scene.fog.color.set(isDarkScheme() ? '#151d25' : '#e9ddc6');
+  });
 }
 
 main();
