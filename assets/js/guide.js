@@ -125,85 +125,59 @@
     voiceBtn.setAttribute('title', '语音朗读：' + (voiceOn ? '开' : '关'));
     voiceBtn.classList.toggle('is-off', !voiceOn);
   }
+  var activeSpeech = null;
   function stopAudio() {
-    speech.stopped = true;
-    var items = speech.items || [];
-    for (var i = 0; i < items.length; i++) {
-      try { items[i].audio.pause(); } catch (e) {}
-      try { items[i].audio.removeAttribute('src'); items[i].audio.load(); } catch (e) {}
+    if (activeSpeech) {
+      try { activeSpeech.stop(); } catch (e) {}
+      activeSpeech = null;
     }
-    speech = { items: [], current: -1, stopped: true, loading: 0, nextLoad: 0, started: false };
     botState(busy ? 'thinking' : 'idle');
   }
-  function splitSpeech(text) {
-    var s = String(text || '').replace(/\s+/g, ' ').trim();
-    if (!s) return [];
-    if (s.length <= 24) return [s];
-    var clauses = s.match(/[^。！？；!?;]+[。！？；!?;]?/g) || [s];
-    var pieces = [];
-    function addClause(c) {
-      c = c.trim();
-      if (!c) return;
-      if (c.length <= 46) { pieces.push(c); return; }
-      var parts = c.split(/([，,、：:])/);
-      var buf = '';
-      for (var i = 0; i < parts.length; i++) {
-        var p = parts[i];
-        if (!p) continue;
-        if (/^[，,、：:]$/.test(p)) { buf += p; continue; }
-        if ((buf + p).length > 46 && buf) { pieces.push(buf.trim()); buf = p; }
-        else buf += p;
-      }
-      if (buf.trim()) pieces.push(buf.trim());
-    }
-    for (var i = 0; i < clauses.length; i++) addClause(clauses[i]);
-    if (pieces.length && pieces[0].length > 26) {
-      var first = pieces[0], cut = -1;
-      for (var k = 12; k < Math.min(28, first.length); k++) {
-        if (/[，,、：:；;]/.test(first[k])) { cut = k + 1; break; }
-      }
-      if (cut < 0) cut = Math.min(22, Math.max(12, Math.floor(first.length / 2)));
-      var tail = first.slice(cut).trim();
-      pieces.splice(0, 1, first.slice(0, cut).trim(), tail);
-    }
-    while (pieces.length > 4) {
-      var last = pieces.pop();
-      pieces[pieces.length - 1] += last;
-    }
-    return pieces.filter(function (x) { return x; });
+  function stripSpeechText(full) {
+    var raw = String(full || '');
+    var m = raw.search(/\n[ \t]*(?:依据|Sources?)[ \t]*[：:]/i);
+    if (m >= 0) raw = raw.slice(0, m);
+    return raw.replace(/\s+/g, ' ').trim()
+      .replace(/```[a-zA-Z0-9_-]*/g, '').replace(/`/g, '')
+      .replace(/\*\*/g, '').replace(/__/g, '');
   }
-  function speak(text) {
-    if (!voiceOn) return;
-    var clean = String(text || '').split(/\n?\s*依据：/)[0].replace(/\s+/g, ' ').trim();
-    if (!clean) return;
-    if (clean.length > 320) clean = clean.slice(0, 320);
-    stopAudio();
-    var segs = splitSpeech(clean);
-    if (!segs.length) { botState('idle'); return; }
-    var state = { items: [], current: -1, stopped: false, loading: 0, nextLoad: 0, started: false };
-    speech = state;
-    botState('thinking');
-    for (var i = 0; i < segs.length; i++) {
-      state.items.push({
-        idx: i,
-        url: API + '/api/tts?text=' + encodeURIComponent(segs[i]),
-        audio: new Audio(),
-        ready: false,
-        failed: false,
-      });
+  function createSpeech(apiBase) {
+    var state = {
+      stopped: false, items: [], loading: 0, nextLoad: 0,
+      started: false, current: -1, waitingNext: false, allEnded: false,
+      spokenUpTo: 0, normText: ''
+    };
+    activeSpeech = state;
+    function addSeg(text) {
+      if (state.stopped) return;
+      var seg = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!seg) return;
+      var q = '/api/tts?text=' + encodeURIComponent(seg);
+      var it = {
+        idx: state.items.length,
+        url: apiBase + q + '&direct=1',
+        fallbackUrl: apiBase + q,
+        audio: new Audio(), ready: false, failed: false, triedFallback: false
+      };
+      state.items.push(it);
+      if (!state.started) botState('thinking');
+      startLoad();
+      if (state.waitingNext && state.started) {
+        state.waitingNext = false;
+        playFrom(it.idx);
+      }
     }
     function playFrom(i) {
       if (state.stopped) return;
-      if (i >= state.items.length) { botState('idle'); return; }
+      if (i >= state.items.length) {
+        if (!state.allEnded) { state.waitingNext = true; return; }
+        botState('idle');
+        return;
+      }
       var it = state.items[i];
       if (it.failed) { playFrom(i + 1); return; }
       state.current = i;
-      if (!it.ready) {
-        it.audio.addEventListener('canplay', function () {
-          if (!state.stopped && state.current === i) playFrom(i);
-        }, { once: true });
-        return;
-      }
+      if (!it.ready) return;
       it.audio.addEventListener('playing', function () {
         if (!state.stopped) botState('speaking');
       }, { once: true });
@@ -232,22 +206,118 @@
             if (!state.started && ok) {
               state.started = true;
               playFrom(0);
+            } else if (!state.stopped && ok && state.current === it.idx) {
+              playFrom(it.idx);
             }
             startLoad();
-            if (!state.started && state.nextLoad >= state.items.length && state.loading === 0) {
+            if (!state.stopped && !state.started && state.nextLoad >= state.items.length && state.loading === 0) {
               var anyOk = state.items.some(function (x) { return x.ready; });
-              if (!anyOk) botState('idle');
+              if (!anyOk && state.allEnded) botState('idle');
             }
           }
+          function attach(useFallback) {
+            function cleanup() {
+              it.audio.removeEventListener('canplay', onCan);
+              it.audio.removeEventListener('error', onErr);
+            }
+            function onCan() { cleanup(); finish(true); }
+            function onErr() {
+              cleanup();
+              if (!useFallback && !it.triedFallback) {
+                it.triedFallback = true;
+                it.audio.src = it.fallbackUrl;
+                try { it.audio.load(); } catch (e) { finish(false); return; }
+                attach(true);
+              } else {
+                finish(false);
+              }
+            }
+            it.audio.addEventListener('canplay', onCan);
+            it.audio.addEventListener('error', onErr);
+          }
           it.audio.preload = 'auto';
-          it.audio.addEventListener('canplay', function () { finish(true); }, { once: true });
-          it.audio.addEventListener('error', function () { finish(false); }, { once: true });
+          attach(false);
           it.audio.src = it.url;
-          try { it.audio.load(); } catch (e) {}
+          try { it.audio.load(); } catch (e) { finish(false); }
         })(state.items[state.nextLoad++]);
       }
     }
-    startLoad();
+    function extract() {
+      var s = state.normText;
+      while (!state.stopped && state.spokenUpTo < s.length) {
+        var rem = s.slice(state.spokenUpTo);
+        if (!rem.trim()) break;
+        var first = state.items.length === 0;
+        var maxSent = first ? 30 : 48;
+        var maxComma = first ? 24 : 42;
+        var minComma = first ? 6 : 10;
+        var minSent = first ? 5 : 8;
+        var cut = -1;
+        var lim = Math.min(rem.length, maxSent);
+        for (var i = 0; i < lim; i++) {
+          if ('。！？；!?;'.indexOf(rem[i]) >= 0 && i + 1 >= minSent) { cut = i + 1; break; }
+        }
+        if (cut < 0) {
+          var lim2 = Math.min(rem.length, maxComma);
+          for (var j = 0; j < lim2; j++) {
+            if ('，,、：:'.indexOf(rem[j]) >= 0 && j + 1 >= minComma) { cut = j + 1; break; }
+          }
+        }
+        if (cut < 0) {
+          var hard = first ? 26 : 44;
+          if (rem.length >= hard) cut = hard;
+        }
+        if (cut < 0) break;
+        var seg = rem.slice(0, cut).trim();
+        state.spokenUpTo += cut;
+        while (state.spokenUpTo < s.length && s[state.spokenUpTo] === ' ') state.spokenUpTo++;
+        if (seg) addSeg(seg);
+      }
+    }
+    function push(fullText) {
+      if (state.stopped) return;
+      var s = stripSpeechText(fullText);
+      if (s.length < state.spokenUpTo) return;
+      if (s === state.normText && s.length === state.spokenUpTo) return;
+      state.normText = s;
+      extract();
+    }
+    function end(fullText) {
+      if (state.stopped) return;
+      push(fullText);
+      if (state.stopped) return;
+      state.allEnded = true;
+      var rest = state.normText.slice(state.spokenUpTo).trim();
+      if (rest) {
+        while (rest.length > 54) {
+          var cut = -1;
+          for (var i = 42; i < Math.min(54, rest.length); i++) {
+            if ('，,、：:。！？；!?;'.indexOf(rest[i]) >= 0) { cut = i + 1; break; }
+          }
+          if (cut < 0) cut = 46;
+          addSeg(rest.slice(0, cut));
+          rest = rest.slice(cut).trim();
+          if (state.stopped) return;
+        }
+        if (rest) addSeg(rest);
+      }
+      state.spokenUpTo = state.normText.length;
+      if (!state.items.length) { botState('idle'); return; }
+      if (state.waitingNext) { state.waitingNext = false; botState('idle'); return; }
+      if (!state.started && state.loading === 0 && state.nextLoad >= state.items.length && !state.items.some(function (x) { return x.ready; })) {
+        botState('idle');
+      }
+    }
+    function stop() {
+      state.stopped = true;
+      for (var i = 0; i < state.items.length; i++) {
+        try { state.items[i].audio.pause(); } catch (e) {}
+        try { state.items[i].audio.removeAttribute('src'); state.items[i].audio.load(); } catch (e) {}
+      }
+      state.items = [];
+      if (activeSpeech === state) activeSpeech = null;
+    }
+    return { push: push, end: end, stop: stop };
   }
   updateVoiceUI();
   voiceBtn.addEventListener('click', function () {
@@ -313,6 +383,7 @@
     chipsEl.replaceChildren();
     stopAudio();
     busy = true; sendBtn.disabled = true; botState('thinking');
+    var speechCtl = voiceOn ? createSpeech(API) : null;
     input.value = ''; input.style.height = 'auto';
     addMsg('user', q);
     var botMsg = addMsg('bot', '');
@@ -328,6 +399,7 @@
         var code = '';
         try { code = (await res.json()).error || ''; } catch (e) {}
         typing.remove(); botMsg.className = 'sg-msg err'; botMsg.textContent = errText(code);
+        if (speechCtl) speechCtl.stop();
         busy = false; sendBtn.disabled = !input.value.trim(); botState('idle'); scrollBottom(); return;
       }
       var reader = res.body.getReader(); var decoder = new TextDecoder(); var buf = '';
@@ -344,23 +416,32 @@
           if (!payload || payload === '[DONE]') continue;
           try {
             var obj = JSON.parse(payload);
-            if (obj && typeof obj.delta === 'string' && obj.delta) {
+            if (obj && typeof obj.replace === 'string') {
+              answer = obj.replace; botMsg.textContent = answer; scrollBottom();
+              if (speechCtl) speechCtl.push(answer);
+            } else if (obj && typeof obj.delta === 'string' && obj.delta) {
               answer += obj.delta; botMsg.textContent = answer; scrollBottom();
+              if (speechCtl) speechCtl.push(answer);
             }
           } catch (e) {}
         }
       }
-      if (!answer) { botMsg.className = 'sg-msg err'; botMsg.textContent = '这次没有返回内容，请再试一次。'; botState('idle'); }
-      else {
+      if (!answer) {
+        botMsg.className = 'sg-msg err'; botMsg.textContent = '这次没有返回内容，请再试一次。';
+        if (speechCtl) speechCtl.stop();
+        botState('idle');
+      } else {
         history.push({ role: 'user', content: q });
         history.push({ role: 'assistant', content: answer });
         history = history.slice(-6);
-        botState('idle');
-        speak(answer);
+        if (speechCtl) speechCtl.end(answer);
+        else botState('idle');
       }
     } catch (e) {
       if (typing.parentNode) typing.remove();
-      botMsg.className = 'sg-msg err'; botMsg.textContent = errText('network'); botState('idle');
+      botMsg.className = 'sg-msg err'; botMsg.textContent = errText('network');
+      if (speechCtl) speechCtl.stop();
+      botState('idle');
     }
     busy = false; sendBtn.disabled = !input.value.trim();
   }
