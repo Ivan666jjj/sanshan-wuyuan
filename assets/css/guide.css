@@ -32,3 +32,25 @@
 .sg-send:disabled{opacity:.4;cursor:default}
 .sg-foot{padding:0 16px 10px;font-size:11.5px;color:var(--muted,#6e6e73);line-height:1.45;flex:none}
 @media (max-width:640px){.sg-root{right:12px;bottom:12px}.sg-fab{min-height:40px;padding:0 14px;font-size:13.5px}.sg-panel{right:-6px;bottom:52px;height:min(68vh,540px)}}
+
+/* 可拖动 3D 小导游 + 语音按钮 */
+.sg-root{position:static}
+.sg-bot{position:fixed;right:18px;bottom:18px;z-index:121;width:98px;height:112px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;outline:none;-webkit-tap-highlight-color:transparent}
+.sg-bot:focus-visible .sg-bot-canvas{outline:2px solid var(--accent,#0071e3);outline-offset:2px;border-radius:14px}
+.sg-bot.is-drag{cursor:grabbing}
+.sg-bot-canvas{display:block;width:98px;height:98px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.22));pointer-events:none}
+.sg-bot-canvas.is-off{display:none}
+.sg-bot-lbl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font:500 11.5px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",system-ui,sans-serif;color:var(--ink,#1d1d1f);background:var(--paper-card,#fff);border:1px solid var(--line,#d2d2d7);border-radius:980px;padding:4px 10px;white-space:nowrap;box-shadow:0 4px 12px -4px rgba(0,0,0,.18);pointer-events:none}
+.sg-panel{position:fixed;right:18px;bottom:134px;z-index:122}
+.sg-head-btns{display:flex;align-items:center;gap:6px;flex:none}
+.sg-icon-btn{width:30px;height:30px;flex:none;border-radius:50%;border:1px solid var(--line,#d2d2d7);background:transparent;color:var(--ink,#1d1d1f);cursor:pointer;display:grid;place-items:center;padding:0;line-height:1}
+.sg-icon-btn:hover{border-color:var(--ink,#1d1d1f)}
+.sg-voice svg{width:16px;height:16px}
+.sg-voice.is-off{color:var(--muted,#6e6e73)}
+.sg-voice.is-off .sg-wave{display:none}
+.sg-close{font-size:18px}
+@media (max-width:640px){
+  .sg-bot{width:82px;height:96px;right:12px;bottom:12px}
+  .sg-bot-canvas{width:82px;height:82px}
+  .sg-panel{right:10px;left:10px;bottom:104px;width:auto;height:min(64vh,520px)}
+}
