@@ -56,6 +56,7 @@
     }
     var card = el('article', 'rp-card');
     card.id = s.id;
+    if (s.gardenId) card.setAttribute('data-garden', s.gardenId);
 
     var fig = el('figure', 'rp-fig');
     var mainImg = document.createElement('img');
@@ -108,7 +109,19 @@
     body.appendChild(el('p', 'rp-dims', s.dims));
     body.appendChild(el('p', 'rp-note', s.note));
 
-    body.appendChild(el('p', 'rp-sub', '复原热点（glTF 局部坐标 x,y,z）'));
+    var links = el('div', 'rp-links');
+    var a1 = el('a', 'rp-link', '在三维舆图中查看 →');
+    a1.href = MAP_LM[s.id] ? ('../map3d/?g=' + s.gardenId + '&lm=' + MAP_LM[s.id]) : '../map3d/';
+    var a2 = el('a', 'rp-link', '下载 GLB 模型');
+    a2.href = s.model;
+    a2.download = s.id + '.glb';
+    links.appendChild(a1);
+    links.appendChild(a2);
+    body.appendChild(links);
+
+    var more = el('div', 'rp-more');
+    var colH = el('div', 'rp-detail-col');
+    colH.appendChild(el('p', 'rp-sub', '复原热点 · glTF 局部坐标'));
     var hs = el('ul', 'rp-list');
     (s.hotspots || []).forEach(function (h) {
       var li = el('li');
@@ -118,9 +131,10 @@
       li.appendChild(el('span', 'p', '[' + h.p.join(', ') + ']'));
       hs.appendChild(li);
     });
-    body.appendChild(hs);
+    colH.appendChild(hs);
 
-    body.appendChild(el('p', 'rp-sub', '依据与来源'));
+    var colS = el('div', 'rp-detail-col');
+    colS.appendChild(el('p', 'rp-sub', '依据与来源'));
     var srcs = el('ul', 'rp-list');
     (s.sources || []).forEach(function (src) {
       var li = el('li');
@@ -137,19 +151,12 @@
       li.appendChild(document.createTextNode(' · ' + src.a + ' · ' + src.l));
       srcs.appendChild(li);
     });
-    body.appendChild(srcs);
-
-    var links = el('div', 'rp-links');
-    var a1 = el('a', 'rp-link', '在三维舆图中查看 →');
-    a1.href = MAP_LM[s.id] ? ('../map3d/?g=' + s.gardenId + '&lm=' + MAP_LM[s.id]) : '../map3d/';
-    var a2 = el('a', 'rp-link', '下载 GLB 模型');
-    a2.href = s.model;
-    a2.download = s.id + '.glb';
-    links.appendChild(a1);
-    links.appendChild(a2);
-    body.appendChild(links);
+    colS.appendChild(srcs);
+    more.appendChild(colH);
+    more.appendChild(colS);
 
     card.appendChild(body);
+    card.appendChild(more);
     root.appendChild(card);
   });
 

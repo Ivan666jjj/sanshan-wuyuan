@@ -182,6 +182,93 @@
   .rp-foot a { color: var(--ink-soft); border-bottom: 0; }
   @media (max-width: 880px) { .rp-card { grid-template-columns: 1fr; } .rp-body { padding: 18px 16px; } .rp-intro { font-size: 15.5px; } }
 </style>
+<style>
+  /* 2026-12-27 图册卡片改版：宽幅图集式版面 + 四园色带，降低空白与百科词条感 */
+  .rp-main { max-width: min(1480px, calc(100vw - 28px)); padding: clamp(20px, 3vw, 38px) clamp(10px, 1.4vw, 16px) 72px; }
+  .rp-title { font-size: clamp(32px, 4.2vw, 54px); }
+  .rp-intro { max-width: 900px; font-size: 16px; }
+  .rp-tiers { margin-bottom: 24px; }
+  .rp-grid { gap: 30px; }
+  .rp-batch { margin: 22px 0 0; font-size: 26px; }
+  .rp-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    background: var(--paper-card);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    box-shadow: 0 6px 24px -18px rgba(20, 28, 24, .35);
+    overflow: hidden;
+    position: relative;
+    --g: #0071E3; --g-tint: rgba(0,113,227,.08); --g-deep: #005BB5;
+    scroll-margin-top: 68px;
+  }
+  .rp-card[data-garden="qingyiyuan"] { --g: #3C6B5A; --g-tint: rgba(60,107,90,.13); --g-deep: #2D5446; }
+  .rp-card[data-garden="jingmingyuan"] { --g: #45627B; --g-tint: rgba(69,98,123,.13); --g-deep: #334A5E; }
+  .rp-card[data-garden="jingyiyuan"] { --g: #9A5E38; --g-tint: rgba(154,94,56,.13); --g-deep: #7A4728; }
+  .rp-card[data-garden="changchunyuan"] { --g: #7C5B4B; --g-tint: rgba(124,91,75,.13); --g-deep: #5E4337; }
+  .rp-card:target { outline: 2px solid var(--g); outline-offset: 4px; }
+  .rp-fig { position: relative; margin: 0; display: flex; flex-direction: column; min-height: 460px; background: var(--paper-deep); }
+  .rp-fig > img { width: 100%; height: 100%; flex: 1 1 auto; min-height: 460px; aspect-ratio: auto; object-fit: cover; display: block; background: var(--paper-deep); }
+  .rp-ai-note { position: absolute; left: 16px; top: 16px; z-index: 2; margin: 0; padding: 6px 12px; border: 0; border-radius: 980px; background: rgba(16, 22, 20, .6); color: #fff; font-family: inherit; font-size: 11.5px; line-height: 1.4; letter-spacing: 0; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); max-width: calc(100% - 32px); }
+  .rp-thumbs { position: absolute; left: 14px; bottom: 14px; right: auto; z-index: 2; display: flex; gap: 6px; padding: 6px; border: 0; border-radius: 16px; background: rgba(16, 22, 20, .48); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); max-width: calc(100% - 28px); overflow-x: auto; }
+  .rp-thumb { width: 64px; height: 46px; flex: 0 0 auto; padding: 0; border: 2px solid transparent; border-radius: 10px; background: #000; opacity: .78; overflow: hidden; }
+  .rp-thumb img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; display: block; border-radius: 8px; }
+  .rp-thumb:hover, .rp-thumb.is-active { border-color: #fff; opacity: 1; }
+  .rp-brand b { white-space: nowrap; }
+  .rp-header { gap: 10px; }
+  .rp-nav { white-space: nowrap; }
+  .rp-body { padding: 32px 34px 26px; display: flex; flex-direction: column; justify-content: center; gap: 12px; border-left: 1px solid var(--line); background: linear-gradient(180deg, var(--g-tint), rgba(255,255,255,0) 62%), var(--paper-card); }
+  .rp-meta { gap: 7px; }
+  .rp-tag { border-color: var(--line-strong); background: rgba(255,255,255,.55); color: var(--ink-soft); font-size: 11.5px; }
+  .rp-tag.tier { color: var(--g-deep); border-color: var(--g); background: var(--g-tint); font-weight: 600; }
+  .rp-body h2 { font-size: clamp(30px, 2.6vw, 40px); line-height: 1.12; margin-top: 2px; }
+  .rp-dims { margin-top: 2px; font-size: 16px; line-height: 1.65; font-weight: 500; }
+  .rp-note { font-size: 15px; line-height: 1.8; }
+  .rp-links { margin-top: 8px; padding-top: 4px; gap: 10px; }
+  .rp-link { padding: 9px 16px; border-color: var(--line-strong); background: var(--paper-card); }
+  .rp-link:first-child { background: var(--g); border-color: var(--g); color: #fff; }
+  .rp-link:first-child:hover { color: #fff; border-color: var(--g); filter: brightness(1.08); }
+  .rp-more { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 30px; padding: 22px 34px 28px; border-top: 1px solid var(--line); background: var(--paper-card); }
+  .rp-detail-col { min-width: 0; }
+  .rp-detail-col .rp-sub { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .03em; color: var(--g-deep); }
+  .rp-detail-col .rp-sub::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--g); margin-right: 7px; vertical-align: 1px; }
+  .rp-more .rp-list { font-size: 13px; line-height: 1.7; gap: 0; }
+  .rp-more .rp-list li { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  .rp-more .rp-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .rp-more .rp-list .p { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 6px; background: var(--paper-deep); color: var(--muted); font-size: 10.5px; }
+  .rp-more .rp-list a { color: var(--g-deep); }
+  .rp-more .rp-list a:hover { text-decoration: underline; }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .rp-card { --g: #5E9C87; --g-tint: rgba(94,156,135,.18); --g-deep: #9FD3BE; }
+    html:not([data-theme="light"]) .rp-card[data-garden="jingmingyuan"] { --g: #6E92B3; --g-tint: rgba(110,146,179,.18); --g-deep: #A8C8E4; }
+    html:not([data-theme="light"]) .rp-card[data-garden="jingyiyuan"] { --g: #C08A62; --g-tint: rgba(192,138,98,.18); --g-deep: #E4B893; }
+    html:not([data-theme="light"]) .rp-card[data-garden="changchunyuan"] { --g: #A98A79; --g-tint: rgba(169,138,121,.18); --g-deep: #D6B8A7; }
+    html:not([data-theme="light"]) .rp-tag { background: rgba(255,255,255,.06); }
+  }
+  html[data-theme="dark"] .rp-card { --g: #5E9C87; --g-tint: rgba(94,156,135,.18); --g-deep: #9FD3BE; }
+  html[data-theme="dark"] .rp-card[data-garden="jingmingyuan"] { --g: #6E92B3; --g-tint: rgba(110,146,179,.18); --g-deep: #A8C8E4; }
+  html[data-theme="dark"] .rp-card[data-garden="jingyiyuan"] { --g: #C08A62; --g-tint: rgba(192,138,98,.18); --g-deep: #E4B893; }
+  html[data-theme="dark"] .rp-card[data-garden="changchunyuan"] { --g: #A98A79; --g-tint: rgba(169,138,121,.18); --g-deep: #D6B8A7; }
+  html[data-theme="dark"] .rp-tag { background: rgba(255,255,255,.06); }
+  @media (max-width: 720px) {
+    .rp-header { gap: 6px; padding-left: 10px; padding-right: 10px; }
+    .rp-brand b { font-size: 17px; }
+    .rp-nav { gap: 9px; font-size: 12px; }
+    .rp-nav a { padding-bottom: 0; }
+    .rp-ai-note { left: 10px; top: 10px; padding: 4px 9px; font-size: 10px; max-width: calc(100% - 20px); }
+    .rp-thumbs { left: 10px; bottom: 10px; max-width: calc(100% - 20px); }
+  }
+  @media (max-width: 960px) {
+    .rp-main { max-width: 100%; padding-left: 10px; padding-right: 10px; }
+    .rp-card { grid-template-columns: 1fr; border-radius: 20px; }
+    .rp-fig { min-height: 0; }
+    .rp-fig > img { min-height: 250px; aspect-ratio: 16 / 11; }
+    .rp-body { justify-content: flex-start; border-left: 0; border-top: 1px solid var(--line); padding: 22px 20px; }
+    .rp-more { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+    .rp-thumb { width: 52px; height: 38px; }
+    .rp-detail-col .rp-sub { margin-top: 0; }
+  }
+</style>
 <link rel="stylesheet" href="../assets/css/guide.css?v=20261226c">
 </head>
 <body class="rp">
@@ -192,8 +279,8 @@
   </a>
   <button class="theme-toggle rp-theme" type="button" data-theme-toggle aria-label="显示模式：自动（点击切换）"><span class="tt-ico" aria-hidden="true">◐</span><span data-theme-label>自动</span></button>
   <nav class="rp-nav" aria-label="页面导航">
-    <a href="../map3d/">四园三维舆图</a>
-    <a href="../demo.html">四园 Demo</a>
+    <a href="../map3d/">三维舆图</a>
+    <a href="../demo.html">Demo</a>
     <a href="../index.html">← 总站</a>
   </nav>
 </header>
@@ -208,7 +295,7 @@
   <footer class="rp-foot" id="rp-foot"></footer>
 </main>
 <script src="./scenes.js"></script>
-<script src="./app.js?v=20261226a"></script>
+<script src="./app.js?v=20261227a"></script>
 <script src="../assets/js/guide.js?v=20261226g" defer></script>
 <script type="module" src="../assets/js/guide-bot.js?v=20261226c"></script>
 </body>
